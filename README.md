@@ -2,13 +2,17 @@
 
 A free chess game reviewer that runs entirely in your browser. It grades every move with Stockfish, explains mistakes, and turns them into practice. Link a Chess.com username to load that player's public rapid games, or paste a PGN.
 
-Nothing is sent to a server of ours: there isn't one. Games come straight from Chess.com's public API, the analysis runs on your device, and everything it saves stays in your browser.
+Nothing is sent to a server of ours: there isn't one. Games come straight from Chess.com's public API, the analysis runs on your device, and everything it saves stays in your browser unless you turn on syncing.
 
 Not affiliated with Chess.com, Lichess or Stockfish.
 
 ## Install on a phone
 
 Open the site in Safari or Chrome, open the Share menu (or the browser menu), and choose **Add to Home Screen**. After the first load it works offline, except for fetching new games.
+
+## Keep devices in step
+
+Settings has **Sync my devices**. It stores your data on a `postmortem-sync` branch of a private repository in your own GitHub account, using a key (a fine-grained token) that you make and that only opens that repository. Changes from each device are merged. The key stays in your browser and is never put in backups or in the repository; public repositories are refused.
 
 ## Build
 

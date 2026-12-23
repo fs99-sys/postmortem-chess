@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:5px 8px;t
 i.k{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
 #stat{color:var(--soft);font-size:14px}progress{width:100%;height:8px;accent-color:var(--plum);display:block}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#17121fb0}
-textarea,input[type=text],input[type=search]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea,input[type=text],input[type=password],input[type=search]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px}
 textarea{height:190px;resize:vertical}label{font-weight:500}
 #err{color:light-dark(#b31f30,#ff9aa5);margin:8px 0}
 #online{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}[hidden]{display:none!important}
@@ -171,7 +171,9 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="names">Show the grade’s name on the board</label><div class="set" id="gc"></div>
 <div class="row"><label class="file">Use my own icon images<input type="file" id="gimg" multiple accept="image/png,image/svg+xml,image/webp,image/jpeg"></label><button id="gclr">Built-in marks</button></div>
 <p id="gmsg" style="margin:6px 0 16px;color:var(--soft);font-size:14px">Name each image after its grade: brilliant, great, best, excellent, good, forced, forcedmate, book, inaccuracy, misswin, miss, mistake, blunder. For the end of the game: win, matewhite, mateblack, drawwhite, drawblack, resignwhite, resignblack, timewhite, timeblack.  You can add just a few.</p>
-<h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live only in this browser. Save them to a file to keep them safe or move them to another computer. The file also holds the moves of your latest rapid games.</p>
+<h2>Sync my devices</h2><div id="con"><p class="hint" style="margin:4px 0 8px">Reviews, solved mistakes, practice and looks stay the same on every device you connect, through a private repository in your own GitHub account.</p><ol class="hint" style="margin:0 0 10px;padding-left:20px"><li>If you don’t have a private repository, <a href="https://github.com/new?name=postmortem-data&visibility=private" target="_blank" rel="noopener">create one</a>.</li><li><a href="https://github.com/settings/personal-access-tokens/new?name=Postmortem+sync&description=Keeps+Postmortem+in+step+between+my+devices&expires_in=none&contents=write" target="_blank" rel="noopener">Make a key</a>. Under Repository access, choose Only select repositories and pick the private one.</li><li>Copy the key and paste it here.</li></ol><div class="row"><input type="password" id="ckey" aria-label="GitHub key" placeholder="Paste the key" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 180px;min-width:0;min-height:44px"><select id="crep" hidden aria-label="Repository"></select><button id="cgo" class="go">Connect</button></div></div>
+<div id="coff" hidden><div class="row"><button id="cnow">Sync now</button><button id="ccopy">Copy the key for my other device</button><button id="coffb">Stop syncing</button></div></div><p id="cst" role="status" class="hint" style="margin:6px 0 16px"></p>
+<h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Postmortem as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
 <div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div></dialog>
 <script type="text/plain" id="sfjs">/*!
@@ -65322,6 +65324,65 @@ function parsePGN(txt){txt=txt.replace(/\r/g,'').trim();const cut=txt.search(/\n
  if(!m.length)throw Error('No moves found. Paste the full PGN, including the move list.');
  let book=0,open='';s.forEach((p,i)=>{if(i&&book===i-1&&known(p))book=i;open=opName(p)||open});
  return{h,s,m,ev:[],pl:[],book,open:h.Opening||open,pgn:txt}}
+// ---------- Keeping devices in step through a private GitHub repository of the user's own.
+// Changes are merged, never replaced. The data sits on its own branch: one file per review, state.json for the rest and style.json for the look.
+// The key stays in this browser under pm-sync, a name the backup file leaves out on purpose.
+const BR='postmortem-sync';let link=null;try{link=JSON.parse(localStorage['pm-sync']||'null')}catch{}
+let syncing=null,again=false,stimer=0,sdue=0,serr='',checked=false;
+const saveLink=()=>{try{if(link)localStorage['pm-sync']=JSON.stringify(link);else localStorage.removeItem('pm-sync')}catch{}},freshLink=()=>{if(link){for(const k of['rv','base','head','tree','st','sty','sh'])delete link[k];saveLink()}};
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v),same=(a,b)=>canon(a)===canon(b),either=(a,b)=>canon(a)>=canon(b)?a:b;
+async function hub(path,body,method,key=link.key){const x=await fetch('https://api.github.com'+path,{method:method||(body?'POST':'GET'),cache:'no-store',signal:AbortSignal.timeout?.(45000),headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});if(!x.ok){const e=Error('GitHub '+x.status);e.code=x.status;throw e}return x.json()}
+const blobText=async(p,sha)=>new TextDecoder().decode(Uint8Array.from(atob((await hub(`${p}/git/blobs/${sha}`)).content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+// Three-way merge of a table: whichever side changed since the last sync wins; if both did, both devices pick the same one.
+function table(base,a={},b={}){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=a[k]===undefined?b[k]:b[k]===undefined?a[k]:same(a[k],b[k])?a[k]:base&&same(a[k],base[k])?b[k]:base&&same(b[k],base[k])?a[k]:either(a[k],b[k]);return o}
+// Counters add up what each device did since the last sync. The first time there is nothing to compare with, so the longer record is kept.
+function counts(base,a={},b={}){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k],y=b[k],z=base?.[k]||[0,0];o[k]=!x?y:!y?x:!base?(x[1]>y[1]||x[1]===y[1]&&x[0]>=y[0]?x:y):[0,1].map(i=>Math.max(0,y[i]+x[i]-z[i]))}return o}
+function mergeState(base,a,b){const o={v:1,user:a.user||b.user||''};o.form=table(base?.form,a.form,b.form);o.open=counts(base?.open,a.open,b.open);o.mine={};o.prog={};
+ for(const u of new Set([...Object.keys(a.mine),...Object.keys(b.mine||{})]))o.mine[u]=table(null,a.mine[u],b.mine?.[u]);
+ for(const u of new Set([...Object.keys(a.prog),...Object.keys(b.prog||{})])){const x=a.prog[u],y=b.prog?.[u];o.prog[u]=!x?y:!y?x:{on:x.on||y.on,from:x.from&&y.from?Math.min(x.from,y.from):x.from||y.from,g:table(null,x.g,y.g)}}
+ o.fixed={...b.fixed};for(const k in a.fixed)o.fixed[k]=Math.max(a.fixed[k],o.fixed[k]||0);
+ const F=(z,i)=>Object.fromEntries(Object.entries(z?.k||{}).map(([k,v])=>[k,[v.r,v.n]])),N=counts(base?.fix&&F(base.fix),F(a.fix),F(b.fix));o.fix={k:{},seen:[...new Set([...(b.fix?.seen||[]),...a.fix.seen])].slice(-1500)};
+ for(const k in N){const x=a.fix.k[k],y=b.fix?.k[k],z=base?.fix?.k[k];o.fix.k[k]={r:N[k][0],n:N[k][1],lv:!x?y.lv:!y?x.lv:z?(x.n>z.n?x.lv:y.lv):x.n>=y.n?x.lv:y.lv}}
+ const x=a.day||{},y=b.day||{};o.day=!y.d?x:!x.d?y:{...(base&&same(x,base.day)?y:base&&same(y,base.day)?x:x.d!==y.d?(x.d>y.d?x:y):x.at!==y.at?(x.at>y.at?x:y):either(x,y)),days:[...new Set([...(x.days||[]),...(y.days||[])])].sort()};return o}
+const myState=()=>JSON.parse(JSON.stringify({v:1,user:me,form,open:ostat,mine:own,prog,fixed,fix:fst,day}));
+function useState(o){const put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};form=o.form;ostat=o.open;own=o.mine;prog=o.prog;fixed=o.fixed;fst=o.fix;if(!trn?.day)day=o.day;put('pmForm',form);put('pmOpen',ostat);put('pmMine',own);put('pmProg',prog);put('pmFixed',fixed);put('pmFix',fst);if(!trn?.day)put('pmDay',day)}
+async function cloudRun(){const L=link,P='/repos/'+L.repo,gone=()=>link!==L;
+ if(!checked){const x=await hub(P);if(gone())return;if(!x.private){link=null;saveLink();throw Error('That repository is public, so syncing was turned off. Use a private one.')}checked=true}
+ for(let tries=0;;tries++){let ref=null;try{ref=(await hub(`${P}/git/ref/heads/${BR}`)).object.sha}catch(e){if(e.code!==404&&e.code!==409)throw e}
+  let files=null,far=null,farLook=null;const got=[];if(ref&&ref!==L.head){const x=await hub(`${P}/git/trees/${ref}?recursive=1`);files={};for(const z of x.tree)if(z.type==='blob')files[z.path]=z.sha;L.next={head:ref,tree:x.sha};
+   if(files['state.json']&&files['state.json']!==L.st){far=JSON.parse(await blobText(P,files['state.json']));if(far.v>1)throw Error('Another device has a newer version. Close Postmortem and open it again to update.')}
+   if(files['style.json']&&files['style.json']!==L.sty)farLook=JSON.parse(await blobText(P,files['style.json']));
+   const want=Object.keys(files).map(p=>[/^reviews\/(\w+)\.json$/.exec(p)?.[1],files[p]]).filter(([k,sha])=>k&&L.rv?.[k]?.[0]!==sha&&!aged(k));
+   await Promise.all([0,1,2,3].map(async()=>{for(let z;z=want.pop();){const x=JSON.parse(await blobText(P,z[1]));got.push([...z,x])}}))}
+  if(gone())return;
+  // From here to the upload nothing waits, so what is merged is exactly what is on this device now.
+  L.rv??={};let fresh=0;for(const[k,sha,x]of got){const{v,...z}=x;if(v!==VER||!Array.isArray(z.ev)||!z.d){L.rv[k]=[sha,null];continue}const c=saved[k];if(!c||brief.has(k)||z.d>c.d||z.d===c.d&&z.at>c.at){saved[k]=z;brief.delete(k);delete errCache[k];fresh++;L.rv[k]=[sha,z.at]}else L.rv[k]=[sha,c.at===z.at&&c.d===z.d?c.at:null]}if(fresh)storeReviews();
+  const hadUser=!!me,first=!L.base;if(far){const o=mergeState(L.base,myState(),far);useState(o);L.base={form:far.form,open:far.open,fix:far.fix,day:far.day};if(!hadUser&&first&&far.user)me=far.user}
+  if(farLook){const plain=canon(stock()),h=canon(look);if(L.sh?hash(h)===L.sh:canon(farLook)!==plain){look={...stock(),...farLook};applyLook(true);draw()}}
+  if(files){L.st=files['state.json']||null;L.sty=files['style.json']||null;Object.assign(L,L.next);delete L.next}saveLink();
+  const put=[],add=(path,content)=>put.push({path,mode:'100644',type:'blob',content}),st=myState(),sx=canon(st),sl=canon(look),sent=[];
+  if(!ref||hash(sx)!==L.sx&&(!far||sx!==canon(far)))add('state.json',sx);if(!ref||hash(sl)!==L.sh&&(!farLook||sl!==canon(farLook)))add('style.json',sl);
+  for(const k in saved)if(!brief.has(k)&&!aged(k)&&L.rv[k]?.[1]!==saved[k].at){add(`reviews/${k}.json`,canon({v:VER,...saved[k]}));sent.push([k,saved[k].at])}
+  if(files)for(const p in files){const k=/^reviews\/(\w+)\.json$/.exec(p)?.[1];if(k&&aged(k))put.push({path:p,mode:'100644',type:'blob',sha:null})}
+  const done=()=>{L.sx=hash(sx);L.sh=hash(sl);L.base={form:st.form,open:st.open,fix:st.fix,day:st.day};saveLink();if(fresh||far||farLook)arrived(fresh,hadUser)};
+  if(!put.length)return done();
+  try{const x=await hub(P+'/git/trees',{...(ref?{base_tree:L.tree}:{}),tree:put}),c=await hub(P+'/git/commits',{message:`Sync from ${phone?'phone':'computer'}`,tree:x.sha,parents:ref?[ref]:[]});
+   if(ref)await hub(`${P}/git/refs/heads/${BR}`,{sha:c.sha,force:false},'PATCH');else await hub(P+'/git/refs',{ref:'refs/heads/'+BR,sha:c.sha});
+   const now=await hub(`${P}/git/trees/${x.sha}?recursive=1`),at={};if(gone())return;for(const z of now.tree)at[z.path]=z.sha;for(const[k,a]of sent)L.rv[k]=[at[`reviews/${k}.json`],a];L.head=c.sha;L.tree=x.sha;L.st=at['state.json'];L.sty=at['style.json'];return done()}
+  catch(e){if(gone())return;if(fresh||far||farLook)arrived(fresh,hadUser);if(tries>3||e.code!==422&&e.code!==409)throw e; // another device got there first: take its changes in and try again
+   if(e.code===409&&!ref)await hub(P+'/contents/README.md',{message:'Start',content:btoa('Data that Postmortem keeps in step between devices.\n')},'PUT').catch(()=>{});await new Promise(z=>setTimeout(z,300+Math.random()*900))}}}
+// What came in from another device is shown right away.
+function arrived(fresh,hadUser){if(me&&!hadUser){sync(me);return}if(fresh&&!trn&&!walk&&!g.done&&saved[hash(g.pgn)])start(g.pgn,ply);list();if($('fdlg').open)openFix()}
+function cloud(){if(!link)return Promise.resolve();if(syncing){again=true;return syncing}clearTimeout(stimer);stimer=0;showSync('Syncing…');
+ return syncing=(async()=>{try{await cloudRun();serr='';if(link){link.at=Date.now();saveLink()}}catch(e){serr=e.code===401?'GitHub no longer accepts the key. Stop syncing, then connect again with a new one.':e.code===403||e.code===404?'GitHub refused access. Check that the key allows Contents: Read and write on your private repository.':e.code?'GitHub had a problem. It will try again by itself.':/^(That|Another)/.test(e.message)?e.message:'Could not reach GitHub. It will try again by itself.'}finally{syncing=null;showSync()}if(again){again=false;cloudSoon(3000)}})()}
+function cloudSoon(ms=12000){if(!link)return;const d=Date.now()+ms;if(stimer&&sdue<=d)return;clearTimeout(stimer);sdue=d;stimer=setTimeout(cloud,ms)}
+function showSync(x){const on=!!link;$('con').hidden=on;$('coff').hidden=!on;const s=link?.at?Math.round((Date.now()-link.at)/60000):-1;$('cst').textContent=x||serr||(on?s<0?'Connected.':`In step with your other devices. Last synced ${s<1?'just now':s<60?`${s} minute${s>1?'s':''} ago`:new Date(link.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'')}
+async function connect(text,repo){const z=/^\s*(?:([\w.-]+\/[\w.-]+)#)?((?:github_pat_|gh[a-z]_)\w+)\s*$/.exec(text);if(!z)throw Error('That doesn’t look like a GitHub key. It starts with “github_pat_”.');const key=z[2];repo||=z[1];
+ try{if(!repo){const L=(await hub('/user/repos?visibility=private&per_page=100&sort=updated',null,'GET',key)).filter(x=>x.private&&x.permissions?.push!==false);if(!L.length)throw Error('That key can’t open a private repository. When you make it, choose “Only select repositories” and pick your private one.');
+   if(L.length>1){$('crep').innerHTML='<option value="">Choose a repository</option>'+L.map(x=>`<option>${esc(x.full_name)}</option>`).join('');$('crep').hidden=false;return'Your key opens more than one repository. Choose the one to use.'}repo=L[0].full_name}
+  const x=await hub('/repos/'+repo,null,'GET',key);if(!x.private)throw Error('That repository is public. Use a private one, so nobody else can see your games.')}
+ catch(e){throw e.code===401?Error('GitHub doesn’t accept that key. Copy it again, all of it.'):e.code?Error('GitHub refused access. Check that the key allows Contents: Read and write on your private repository.'):e.name==='TypeError'||e.name==='TimeoutError'?Error('Could not reach GitHub. Check your connection.'):e}
+ link={key,repo};checked=true;serr='';saveLink();$('ckey').value='';$('crep').hidden=true;await cloud();return''}
 // Finished reviews are kept in this browser, so reopening a game is instant.
 const VER=8;
 let saved={};try{const x=JSON.parse(localStorage.pmReviews||'{}');if(x.v===VER)saved=x.r}catch{}
@@ -65336,7 +65397,8 @@ function formText(){const L=Object.values(form).filter(x=>x.u===me.toLowerCase()
  return`Over your last ${n} reviewed rapid games, you played like <b>${Math.round(L.reduce((a,x)=>a+x.e,0)/n/10)*10}</b>.${n<20?' It gets steadier up to 20 games.':''}`}
 function keep(x=g,D=+$('depth').value){const k=hash(x.pgn);if(aged(k))brief.add(k);if(!(saved[k]?.r===2&&saved[k].d>D))saved[k]={...(me&&[x.h.White,x.h.Black].some(n=>n?.toLowerCase()===me.toLowerCase())?{}:{p:1}),r:2,d:D,at:Date.now(),e:engine,ev:x.ev.map(a=>a.slice(0,3).map(slim)),pl:x.pl.map(l=>l?slim(l):0),so:x.m.map(m=>m.sound||0),acc:within(x,()=>[accuracy('w'),accuracy('b')])};
  // Another tab may have saved reviews too, so take those over first. The games Fix my mistakes works from are the last to go when space runs out.
- takeSaved();const pin=new Set(recent().map(keyOf)),ks=Object.keys(saved).sort((a,b)=>pin.has(b)-pin.has(a)||saved[b].at-saved[a].at);for(let keep=100;keep>5;keep=keep*.7|0){for(const x of ks.slice(keep))delete saved[x];try{localStorage.pmReviews=forDisk();break}catch{}}noteForm(x)}
+ storeReviews();noteForm(x);cloudSoon(4000)}
+function storeReviews(){takeSaved();const pin=new Set(recent().map(keyOf)),ks=Object.keys(saved).sort((a,b)=>pin.has(b)-pin.has(a)||saved[b].at-saved[a].at);for(let keep=100;keep>5;keep=keep*.7|0){for(const x of ks.slice(keep))delete saved[x];try{localStorage.pmReviews=forDisk();break}catch{}}}
 // Reviews of your games older than the latest LAST live only as long as the tab: they are never written to the browser's storage.
 const aged=k=>rapid().slice(LAST).some(x=>keyOf(x)===k),brief=new Set,forDisk=()=>JSON.stringify({v:VER,r:Object.fromEntries(Object.entries(saved).filter(([k])=>!brief.has(k)))});
 function takeSaved(){try{const d=JSON.parse(localStorage.pmReviews||'{}');if(d.v===VER)for(const k in d.r)if(!saved[k]||d.r[k].at>saved[k].at)saved[k]=d.r[k]}catch{}}
@@ -65707,7 +65769,7 @@ function sortMistake(i){const s=g.s[i],n=g.s[i+1],a=g.ev[i][0],p=playedLine(i),m
 // Mistakes you have solved, and when. One comes back only if a game played after that has the same type of mistake.
 let fixed={};try{const x=JSON.parse(localStorage.pmFixed||'{}');fixed=Array.isArray(x)?Object.fromEntries(x.map(k=>[k,Date.now()])):x;if(Array.isArray(x))localStorage.pmFixed=JSON.stringify(fixed)}catch{}
 const fixKey=i=>hash(g.pgn)+':'+i;
-function noteFixed(k){fixed[k]=Date.now();const K=Object.keys(fixed);if(K.length>3000)for(const x of K.sort((a,b)=>fixed[a]-fixed[b]).slice(0,-3000))delete fixed[x];try{localStorage.pmFixed=JSON.stringify(fixed)}catch{}}
+function noteFixed(k){fixed[k]=Date.now();const K=Object.keys(fixed);if(K.length>3000)for(const x of K.sort((a,b)=>fixed[a]-fixed[b]).slice(0,-3000))delete fixed[x];try{localStorage.pmFixed=JSON.stringify(fixed)}catch{}cloudSoon()}
 function fromSaved(pgn){const x=parsePGN(pgn),c=saved[hash(x.pgn)],old=g;if(!c)return null;g=x;try{fill(c)}finally{g=old}return x}
 // Everything that went wrong in your LAST most recent rapid games, one entry per mistake. When a newer game comes in, the oldest drops out.
 const LAST=50,STD=16,keys=new WeakMap,keyOf=x=>{let k=keys.get(x);if(!k)keys.set(x,k=hash(x.pgn.replace(/\r/g,'').trim()));return k};
@@ -65755,8 +65817,8 @@ $('say').onclick=e=>{if(e.target.dataset.t){trnAct(e.target.dataset.t);return}co
 $('copy').onclick=async()=>{const h=Object.entries(g.h).map(([k,v])=>`[${k} "${v.replace(/(["\\])/g,'\\$1')}"]`).join('\n');
  const t=h+'\n\n'+g.m.map((m,i)=>{const s=g.s[i];return`${s.t==='w'?s.n+'. ':s.n+'... '}${m.san} {${G[m.k][0]}, ${show(g.ev[i+1][0])}${BAD.includes(m.k)?', better '+line(s,g.ev[i][0].pv,4):''}}`}).join(' ')+' '+(g.h.Result||'*');
  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy annotated PGN',1800)};
-$('sty').onclick=()=>{applyLook();$('sdlg').showModal()};$('sok').onclick=()=>$('sdlg').close();
-const relook=()=>{applyLook(true);draw()};
+$('sty').onclick=()=>{applyLook();showSync();$('sdlg').showModal()};$('sok').onclick=()=>$('sdlg').close();
+const relook=()=>{applyLook(true);draw();cloudSoon()};
 $('theme').onchange=e=>{look.theme=e.target.value;const x=THEMES[look.theme];if(x)[,look.l,look.d]=x;relook()};$('pset').onchange=e=>{look.set=e.target.value;relook()};
 for(const[i,k]of[['hl','l'],['hd','d']])$(i).onchange=e=>{let v=e.target.value.trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(v))v=v.replace(/./g,'$&$&');
  if(!/^[0-9a-f]{6}$/.test(v)){$('hmsg').textContent=`“${e.target.value}” is not a hex code. Use six characters, 0–9 and a–f, like #ebe4f4.`;e.target.value=look[k];return}
@@ -65884,7 +65946,7 @@ const live=T=>trn===T||!!T.top&&trn===T.top,DAY='mtomtmotmo',dkey=(d=new Date)=>
 let day={};try{day=JSON.parse(localStorage.pmDay||'{}')}catch{}
 // Where today stands. at: positions finished, n and r: how many of each type came up and were right first time, u: your mistakes already used today, days: the days a round was finished.
 function today(){const k=dkey();if(day.d!==k||!day.r)day={d:k,at:0,n:{},r:{},u:[],days:(day.days||[]).slice(-400)};return day}
-const daySave=D=>{if(D)day=D;try{localStorage.pmDay=JSON.stringify(day)}catch{}},dayRight=(D=today())=>Object.values(D.r).reduce((a,x)=>a+x,0);
+const daySave=D=>{cloudSoon();if(D)day=D;try{localStorage.pmDay=JSON.stringify(day)}catch{}},dayRight=(D=today())=>Object.values(D.r).reduce((a,x)=>a+x,0);
 function dayRow(){const S=new Set(today().days),d=new Date;let n=0;if(!S.has(dkey(d)))d.setDate(d.getDate()-1);while(S.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 const dayText=own=>{const D=today(),n=dayRow(),done=D.at>=DAY.length;return(done?`Done for today, ${dayRight()} of ${DAY.length} right. Press for another round.`:D.at?`${D.at} of ${DAY.length} done today. Pick up where you left off.`:`${DAY.length} positions: ${own?'your mistakes, ':''}threats and ${own?'the openings you play':'openings'}.`)+(n>1?` ${n} days in a row.`:'')};
 // The openings you meet most, as often as you meet them; without games of your own, the ones most played at your level.
@@ -65936,7 +65998,7 @@ const SLIP={n:0,s:5,o:2};
 // Puzzles from the Lichess database (CC0): rating|kind|position|the losing move, then the moves that punish it. A last field marks positions that already hold a threat before that move.
 let puz;const PUZ=()=>puz??=(()=>{const P={};($('puz')?.textContent||'').trim().split('\n').forEach((l,i)=>{const[r,k,fen,mv,th]=l.split('|');if(mv)(P[k]??=[]).push({i,r:+r,fen,mv:mv.split(' '),th:!!th})});return P})();
 let fst={k:{},seen:[]};try{fst={...fst,...JSON.parse(localStorage.pmFix||'{}')}}catch{}
-const fsave=()=>{try{localStorage.pmFix=JSON.stringify(fst)}catch{}},fof=k=>fst.k[k]??={r:0,n:0,lv:1200};
+const fsave=()=>{cloudSoon();try{localStorage.pmFix=JSON.stringify(fst)}catch{}},fof=k=>fst.k[k]??={r:0,n:0,lv:1200};
 function fixStart(k,only,name){const W=weak(),K=(k?W.K.filter(x=>x.k===k):W.K).map(x=>only?{...x,L:x.L.filter(only)}:x).filter(x=>x.L.length);if(!K.length)return;endWalk();prac=null;clearTimeout(pt);clearTimeout(tt);side=[];sel=-1;const old=trn?trn.old:flip,own={};
  for(const x of K)own[x.k]=x.L.filter(e=>!e.fixed).sort((a,b)=>b.loss-a.loss);
  trn={fix:k||'all',o:{n:name||(k?KIND[k][0]:'My mistakes'),c:'w',mv:[],i:-1},me:flip?'b':'w',pool:[],named:new Map,next:new Map,old,s:cur(),at:0,right:0,total:0,seen:new Set,again:[],n:0,msg:'',own,kinds:K.map(x=>[x.k,x.cost]),turn:0};trnNext()}
@@ -65991,7 +66053,7 @@ async function similar(T,k){const f=fof(k),L=PUZ()[pkind(k)].filter(p=>!fst.seen
  const ev=await think(s1,{t:1,first:1,more:4,k:4});if(!live(T)||!ev[0]?.pv.length||ev[0].pv[0]!==p.mv[1])return null; // the engine and the puzzle have to agree
  findStop(s1,C.from(s1,ev[0].pv[0]),{t:1});return{...z,s:s1,ev,base:s0,path:[m0]}}
 // Keeps the score, and moves the difficulty of similar positions up or down with it.
-function score(T,ok){if(T.day){if(T.p.redone)return;if(ok)T.day.r[T.p.slot]=(T.day.r[T.p.slot]||0)+1;daySave(T.day)}if(!T.fix){const z=ostat[T.o.n]??=[0,0];z[0]+=+ok;z[1]++;try{localStorage.pmOpen=JSON.stringify(ostat)}catch{}return}
+function score(T,ok){if(T.day){if(T.p.redone)return;if(ok)T.day.r[T.p.slot]=(T.day.r[T.p.slot]||0)+1;daySave(T.day)}if(!T.fix){const z=ostat[T.o.n]??=[0,0];z[0]+=+ok;z[1]++;try{localStorage.pmOpen=JSON.stringify(ostat)}catch{}cloudSoon();return}
  const f=fof(T.p.k);f.n++;f.r+=+ok;if(T.p.sim)f.lv=Math.max(600,Math.min(2200,f.lv+(ok?40:-50)));fsave()}
 async function prepare(T){if(T.day)return dayPrepare(T);if(T.fix)return fixPrepare(T);if(T.again.length&&T.again[0].due<=T.n+1)return T.again.shift().p;
  if(!T.plan?.length){const n=SLIP[ofil.s]??5;T.plan=Array(n||5).fill(false);if(n)T.plan[1+Math.floor(Math.random()*(n-1))]=true}
@@ -66103,7 +66165,7 @@ async function sync(u){const m=$('omsg');m.textContent='Loading your games…';
   else{months=a;nextM=a.length-1;for(let k=0;k<6&&nextM>=0&&n.length<10;k++)n=n.concat(await month(nextM--))}
   games=n;me=u;fetched=Date.now();try{localStorage.pmUser=u}catch{}m.textContent=n.length?'Tap a game to review it. New games appear when you come back to this page.':'No rapid games found in the last few months.'}
  catch(e){m.textContent=e.message==='404'?`Chess.com has no player called “${u}”. Check the spelling.`:'Could not reach Chess.com. Check your connection and try again, or paste a PGN.'}
- list();if(me===u&&progOf().on&&!batch&&fetched)reviewRecent(true)}
+ list();if(link)await Promise.race([cloud(),new Promise(z=>setTimeout(z,25000))]);if(me===u&&progOf().on&&!batch&&fetched)reviewRecent(true)}
 $('online').hidden=window.top!==window;
 $('link').onsubmit=e=>{e.preventDefault();const u=$('user').value.trim().replace(/^@/,'');if(u)sync(u)};
 $('mist').onclick=e=>{const o=e.target.dataset.o;if(o==='day')dayStart();else if(o)openFix()};
@@ -66112,14 +66174,18 @@ $('obtn').onclick=async e=>{const o=e.target.dataset.o;if(o==='all')reviewRecent
  if(o==='more'&&nextM>=0){e.target.disabled=true;try{games=games.concat(await month(nextM));nextM--}catch{$('omsg').textContent='Could not load older games. Try again.'}list()}};
 $('found').onclick=e=>{const x=games[e.target.closest('[data-g]')?.dataset.g];if(!x)return;
  try{parsePGN(x.pgn);start(x.pgn);flip=x.black.username.toLowerCase()===me.toLowerCase();draw();list();scrollTo({top:0})}catch(q){$('omsg').textContent=q.message}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&Date.now()-fetched>300000)sync(me)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&Date.now()-fetched>300000)sync(me);else if(link&&(document.hidden?stimer:Date.now()-(link.at||0)>30000))cloud()});
+setInterval(()=>{if(link&&!document.hidden)cloud()},180000);
+$('ckey').oninput=()=>{$('crep').hidden=true};$('cgo').onclick=$('crep').onchange=async()=>{const b=$('cgo');b.disabled=true;$('cst').textContent='Connecting…';try{const x=await connect($('ckey').value,$('crep').hidden?'':$('crep').value);x?$('cst').textContent=x:showSync()}catch(e){$('cst').textContent=e.message}b.disabled=false};
+$('cnow').onclick=cloud;$('coffb').onclick=()=>{if(!confirm('Stop syncing on this device? Everything stays here and in your repository.'))return;link=null;serr='';saveLink();showSync('Syncing is off on this device.')};
+$('ccopy').onclick=async()=>{try{await navigator.clipboard.writeText(`${link.repo}#${link.key}`);$('cst').textContent='Copied. On your other device, open Settings and paste it under Sync my devices. Treat it like a password.'}catch{$('cst').textContent='Your browser didn’t allow copying. Click the button again.'}};
 // ---------- Your last LAST rapid games, reviewed in the background on Standard whatever the strength menu says, so counts stay comparable.
 // pmProg keeps, per account: on (started once, so new games are reviewed by themselves), from (the first game counted) and g, the number of mistakes
 // of each type in every game since. Only those counts are kept for older games.
 let prog={};try{prog=JSON.parse(localStorage.pmProg||'{}')}catch{}
 const progOf=()=>prog[me.toLowerCase()]??={on:false,from:0,g:{}},tab=Math.random().toString(36).slice(2);
 function takeProg(){try{const d=JSON.parse(localStorage.pmProg||'{}');for(const u in d){const p=prog[u]??=d[u];p.on||=d[u].on;p.from||=d[u].from;p.g={...d[u].g,...p.g}}}catch{}}
-const saveProg=()=>{takeProg();try{localStorage.pmProg=JSON.stringify(prog)}catch{}};
+const saveProg=()=>{cloudSoon();takeProg();try{localStorage.pmProg=JSON.stringify(prog)}catch{}};
 const todo=()=>{const P=progOf();return rapid().filter((x,i)=>{const k=keyOf(x);return i<LAST?!P.g[k]||!saved[k]:P.from&&x.end_time>=P.from&&!P.g[k]})};
 // Two open tabs must not review the same games: the one at work leaves a time stamp.
 const beat=()=>{try{localStorage.pmBusy=tab+'|'+Date.now()}catch{}},elsewhere=()=>{try{const[a,b]=(localStorage.pmBusy||'').split('|');return a&&a!==tab&&Date.now()-b<120000}catch{return false}};
@@ -66146,7 +66212,7 @@ async function reviewRecent(auto){const m=$('omsg'),say=x=>{if(batch===id||!batc
  const R=recent();if(!P.from&&R.length){P.from=R[R.length-1].end_time;saveProg()}
  let done=0,T=0,why='';for(let L;batch===id&&(L=todo()).length;){id.at=done+1;id.goal=done+L.length;const min=Math.round((T?T/done:pace[STD]?pace[STD]*75000:0)*L.length/60000);
   say(`Reviewing game ${id.at} of ${id.goal} in the background${min>1?`, about ${min} minutes left`:''}. You can keep using the app or switch tabs, but keep this page open.`);list();if($('fdlg').open)openFix();
-  const t0=Date.now();if(!await reviewOne(L[0],id)||batch!==id)return;done++;T+=Date.now()-t0}
+  const t0=Date.now();if(!await reviewOne(L[link&&phone?L.length-1:0],id)||batch!==id)return;done++;T+=Date.now()-t0}
  if(batch!==id)return;if(full&&R.length)unload();stopBatch(done?`Finished. ${done} rapid game${done===1?'':'s'} reviewed.`:R.length?`Your last ${R.length} rapid games are reviewed.`:'No rapid games on this account yet.')}
 // ---------- Progress over time: mistakes per game, averaged over groups of games so one bad day doesn't swamp the line.
 function openProg(){const G=Object.values(progOf().g).sort((a,b)=>a.d-b.d),n=G.length,size=n>60?n>120?20:10:5,Q=[];for(let i=n;i>0;i-=size){const a=G.slice(Math.max(0,i-size),i);if(a.length<size&&Q.length)Q[0].G.unshift(...a);else Q.unshift({G:a})}
@@ -66179,7 +66245,7 @@ $('bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  const E=z?.app==='Postmortem'&&z.data&&typeof z.data==='object'?Object.entries(z.data):[];if(!E.length||E.some(([k,v])=>!/^pm[A-Z]\w*$/.test(k)||typeof v!=='string'))return bad();try{for(const[k,v]of E)if(/^pm(Reviews|Form|Fixed|Fix|Prog|Mine|Style|Open|OpenPick|Pace|Day)$/.test(k)){const x=JSON.parse(v);if(!x||typeof x!=='object')throw 0}}catch{return bad()}
  if(!confirm(`Restore the backup from ${new Date(z.saved).toLocaleString()}? It replaces everything Postmortem has saved in this browser.`)){$('bmsg').textContent='Nothing was changed.';return}
  if(batch)stopBatch('');const old={};for(const k of dataKeys())old[k]=localStorage[k];try{for(const k in old)localStorage.removeItem(k);for(const[k,v]of E)localStorage[k]=v}catch{for(const k of dataKeys())localStorage.removeItem(k);for(const k in old)localStorage[k]=old[k];$('bmsg').textContent='There isn’t enough space in this browser for that backup, so nothing was changed.';return}
- location.reload()};
+ freshLink();location.reload()};
 // A click that starts and ends outside a window closes it; dragging out of a text box or slider does not.
 for(const d of document.querySelectorAll('dialog')){const out=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let began=false;
  d.addEventListener('pointerdown',e=>began=out(e));d.addEventListener('click',e=>{if(began&&out(e)){const at=tabAt(e),was=tabNow();d.close();if(at&&at!==was&&(at!=='new'||trn))$(at).click()}began=false})}
@@ -66193,6 +66259,7 @@ if(phone&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches
 document.addEventListener('dblclick',e=>{if(phone&&e.cancelable)e.preventDefault()});
 const ro=new ResizeObserver(()=>g&&graph());ro.observe($('graph'));
 
+showSync();if(link){let u;try{u=localStorage.pmUser}catch{}if(!u)cloud()}
 if(!$('online').hidden){let u;try{u=localStorage.pmUser}catch{}if(u){me=u;list();sync(u)}}
 const SAMPLE=`[Event "Paris Opera"]
 [Date "1858.??.??"]
@@ -66206,6 +66273,6 @@ function open(d={}){applyLook();let last=d.pgn;try{last??=localStorage.pmGame}ca
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:g?.pgn,ply,flip,depth:$('depth').value,draft:$('pgn').value,dlg:$('dlg').open}));
 if(hot?.ready)hot.ready(open);else open(hot?.data??{});
 if($('web')&&phone&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('home').hidden=false;
-window.PM={payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
+window.PM={cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
 }
 </script></body></html>
