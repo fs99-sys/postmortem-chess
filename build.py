@@ -7,6 +7,8 @@ wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-17-lite-single.wasm')
 page = (d/'src.html').read_text()
 ids = re.findall(r'\sid="([\w-]+)"', page)
 assert len(ids) == len(set(ids)), 'an id is used twice: ' + ', '.join({i for i in ids if ids.count(i) > 1})
+fns = re.findall(r'^(?:async )?function ([\w$]+)\(', page, re.M)
+assert len(fns) == len(set(fns)), 'a function is defined twice: ' + ', '.join({f for f in fns if fns.count(f) > 1})
 assert '</script' not in js.lower() and page.count('<!--ENGINE-->') == 1
 page = page.replace('<!--ENGINE-->', f'<script type="text/plain" id="sfjs">{js}</script>\n<script type="text/plain" id="sfwasm">{wasm}</script>')
 ops = (d/'engine/openings.txt').read_text()  # lichess-org/chess-openings, CC0

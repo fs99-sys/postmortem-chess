@@ -24,6 +24,7 @@ header nav button[aria-current]{background:linear-gradient(#8a6cc4,#6a4d9f);bord
 @media(max-width:640px){body{min-height:max(100vh,var(--screen,0px))}@supports(height:100lvh){body{min-height:max(100lvh,var(--screen,0px))}}body.trn main{padding-top:calc(8px + min(12px,env(safe-area-inset-top)))}}
 *{touch-action:manipulation!important} /* quick double taps step through moves, so they must not zoom; pinching still works */
 
+.offr{margin:10px 0 0}.offr button{background:none;border:0;padding:4px 0;min-height:0;font-size:13px;font-weight:400;color:var(--soft);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 .pick{display:flex;gap:8px;align-items:center;margin:0 0 10px}.pick span{width:64px}.hint{margin:-2px 0 0;color:var(--soft);font-size:14px}.pick button{flex:1;max-width:160px}.pick [aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
 #pdlg svg{display:block;width:100%;height:auto;overflow:visible}#pdlg .gl{stroke:var(--line);fill:none}#pdlg .ln{fill:none;stroke:light-dark(#6a4aa3,#b79be0);stroke-width:2;stroke-linejoin:round}#pdlg circle{fill:light-dark(#6a4aa3,#b79be0);stroke:var(--bg);stroke-width:2}#pdlg circle.on{r:6.5px}#pdlg rect{fill:transparent;cursor:pointer;outline:none}#pdlg text{font-size:12px;fill:var(--soft)}#pdlg .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}#pread{min-height:3em;font-size:14px}#prows{border-top:1px solid var(--line);margin-bottom:14px}#prows div{display:grid;grid-template-columns:1fr 120px 128px;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}#prows b{font-weight:500;font-size:15px}#prows small{color:var(--soft);font-size:14px}@media(max-width:560px){#prows div{grid-template-columns:1fr 100px}#prows small{grid-column:1/-1;margin-top:-6px}}#slipt{margin-bottom:10px}#olist{display:grid;align-content:start;height:max(180px,calc(100vh - 500px));overflow:auto;border-top:1px solid var(--line);margin:8px 0 14px}#ofind{margin-top:14px}input[type=search]{min-height:44px;appearance:none;-webkit-appearance:none}#olist p,#found p{color:var(--soft);padding:9px 6px;margin:0}#found em{grid-column:2/-1;font-style:normal;color:var(--soft);font-size:14px;margin-top:-8px}#olist button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 6px;border-bottom:1px solid var(--line)}#olist button:hover{background:var(--field)}#olist button:focus-visible{outline:3px solid var(--hit);outline-offset:-3px}#olist small{color:var(--soft);font-size:14px}#olist .mv{grid-column:1/-1}
 body.trn :is(#acc,#graph,#keys,#clk,#moves,#online,#sum,#prog,#stat,#nav [data-n=s],#nav [data-n=p],#nav [data-n=n],#nav [data-n=e]),body.trn .row:has(>#prac){display:none}
@@ -163,6 +164,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <label class="file">Use my own piece images<input type="file" id="own" multiple accept="image/png,image/svg+xml,image/webp,image/jpeg"></label>
 <p id="ownmsg" style="margin:6px 0 16px;color:var(--soft);font-size:14px">Pick 12 images named wp, wn, wb, wr, wq, wk and bp, bn, bb, br, bq, bk. They stay in this browser.</p>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="auto">Play explanations on the board automatically when I reach a mistake</label>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="deepb">Redo my games on Deep in the background</label><p class="hint" style="margin:4px 0 16px">More accurate on close calls. Starts once your games are reviewed on Standard, and takes about 5 or 6 minutes a game with Postmortem open. It runs on a computer only, and syncing brings the results to your phone.</p>
 <h2>Grade colors and icons</h2>
 <div class="size"><div id="bprev" aria-hidden="true"></div><label for="bsize"><span>Icon size on the board: <output id="bval"></output></span><input type="range" id="bsize" min="18" max="60" step="2"></label></div>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="names">Show the grade’s name on the board</label><div class="set" id="gc"></div>
@@ -172,6 +174,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <div id="coff" hidden><div class="row"><button id="cnow">Sync now</button><button id="ccopy">Copy the key for my other device</button><button id="coffb">Stop syncing</button></div></div><p id="cst" role="status" class="hint" style="margin:6px 0 16px"></p>
 <h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Postmortem as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
+<div id="offs" hidden><h2>Explanations marked as off</h2><p id="offn" class="hint" style="margin:0 0 10px"></p><div class="row" style="margin-bottom:16px"><button id="offc">Clear the list</button></div></div>
 <div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div></dialog>
 <!--ENGINE-->
 <!--OPENINGS-->
@@ -413,7 +416,12 @@ function gist(s,m,rest,sq){if(sq===m.t&&s.b[m.t])return`, taking back on ${C.uci
  const x=c.replace(/\.$/,'').replace(/ and threatens /,' and threatening ').replace(/ and attacks /,' and attacking ');
  return /^\w+ takes /.test(x)?x.replace(/^\w+ takes /,', taking '):/^\w+ promotes/.test(x)?x.replace(/^\w+ promotes/,', promoting'):x.replace(/^\w+ (plays \S+?(?=,? |$)|castles)/,'').replace(/^ and threatening/,', threatening').replace(/^ and attacking/,', attacking').replace(/^ with check/,', giving check')}
 // When nothing concrete is lost at once: how the opponent answers, and why that is good for them.
-function answer(i,pv){const n=g.s[i+1],r=pv[1]&&C.from(n,pv[1]);if(!r)return'';const x=gist(n,r,pv.slice(2),g.s[i].b[g.m[i].m.t]?g.m[i].m.t:undefined),op=n.t==='w'?'White':'Black';return x?`${op} answers with ${C.san(n,r)}${x}.`:''}
+function answer(i,pv){const n=g.s[i+1],r=pv[1]&&C.from(n,pv[1]);if(!r)return'';const x=gist(n,r,pv.slice(2),g.s[i].b[g.m[i].m.t]?g.m[i].m.t:undefined);return allows(g.s[i],g.m[i].m,n,r,x)}
+// A dull reply isn't worth naming by itself. What was won outright, or threatened, comes first.
+const dull=x=>/taking back on|stepping out of check|, trading |, giving check|taking the open file|making room for|moving the .* out of danger|heading for|getting the king safe|developing the/.test(x);
+function allows(s,m,n,r,x){const op=n.t==='w'?'White':'Black',v=faultOf(s,m),rs=C.san(n,r);if(!v)return x?`${op} answers with ${rs}${x}.`:'';
+ const took=/taking |winning/.test(x)&&!dull(x)?x.replace(/ and (threatening|attacking) .*/,'').replace(/ with check$/,''):'';if(v.threat)return`${op} answers with ${rs}${took}${took?' and':','} ${v.threat}.`;
+ if(x&&!dull(x))return`${op} answers with ${rs}${x}. ${v.scar||v.how}`;return v.scar?`${v.scar} ${v.how}`:/ goes from /.test(v.how)?`${op} answers with ${rs}, and ${v.how}`:`${op} answers with ${rs}. ${v.how}`}
 // One sentence on what a move does, or '' when all that could be said is that it was played.
 const why=(s,m,rest)=>{const c=caption(s,m,rest);return/^\w+ (plays \S+|promotes)\.$/.test(c)?'':c};
 function explain(i){const m=g.m[i],s=g.s[i],t=s.t,a=g.ev[i][0],p=playedLine(i),bm=a.pv[0]&&C.from(s,a.pv[0]),bs=bm?C.san(s,bm):'',o=[];
@@ -467,9 +475,22 @@ function mergeState(base,a,b){const o={v:1,user:a.user||b.user||'',dev:{...b.dev
  o.fixed={...b.fixed};for(const k in a.fixed)o.fixed[k]=Math.max(a.fixed[k],o.fixed[k]||0);
  const F=(z,i)=>Object.fromEntries(Object.entries(z?.k||{}).map(([k,v])=>[k,[v.r,v.n]])),N=counts(base?.fix&&F(base.fix),F(a.fix),F(b.fix));o.fix={k:{},seen:[...new Set([...(b.fix?.seen||[]),...a.fix.seen])].slice(-1500)};
  for(const k in N){const x=a.fix.k[k],y=b.fix?.k[k],z=base?.fix?.k[k];o.fix.k[k]={r:N[k][0],n:N[k][1],lv:!x?y.lv:!y?x.lv:z?(x.n>z.n?x.lv:y.lv):x.n>=y.n?x.lv:y.lv}}
+ {const A=a.off||{L:[]},B=b.off||{L:[]},c=Math.max(A.c||0,B.c||0),ids={};for(const z of[...(B.L||[]),...(A.L||[])])if(z.at>c&&!(ids[z.id]?.at>=z.at))ids[z.id]=z;o.off={c,L:Object.values(ids).sort((x,y)=>x.at-y.at).slice(-60)}}
  const x=a.day||{},y=b.day||{};o.day=!y.d?x:!x.d?y:{...(base&&same(x,base.day)?y:base&&same(y,base.day)?x:x.d!==y.d?(x.d>y.d?x:y):x.at!==y.at?(x.at>y.at?x:y):either(x,y)),days:[...new Set([...(x.days||[]),...(y.days||[])])].sort()};return o}
-const myState=()=>JSON.parse(JSON.stringify({v:1,user:me,dev:{...link.dev,[link.id]:phone?'phone':'computer'},form,open:ostat,mine:own,prog,fixed,fix:fst,day}));
-function useState(o){link.dev=o.dev;const put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};form=o.form;ostat=o.open;own=o.mine;prog=o.prog;fixed=o.fixed;fst=o.fix;if(!trn?.day)day=o.day;put('pmForm',form);put('pmOpen',ostat);put('pmMine',own);put('pmProg',prog);put('pmFixed',fixed);put('pmFix',fst);if(!trn?.day)put('pmDay',day)}
+// Explanations the user says miss the point. They travel with the rest of the data, so they can be looked at and fixed.
+let off={c:0,L:[]};try{const z=JSON.parse(localStorage.pmOff);if(Array.isArray(z.L))off=z}catch{}
+const uciOf=m=>m?C.uci(m):'';
+function offNow(){let z=null;if(walk)z={kind:'walk',fen:C.fen(walk.fr[0].s),title:walk.title,steps:walk.fr.map(f=>[uciOf(f.m),f.text])};
+ else if(trn){const T=trn,P=T.p;if(T.learn||T.guess||!T.done||!P?.s)return null;z={kind:'practice',fen:C.fen(P.s),title:P.name||'',pv:P.ev?.[0]?.pv.slice(0,9),bad:P.bad||'',text:T.msg}}
+ else if(prac){const i=prac.list?.[prac.at];if(!prac.solved&&!prac.shown||prac.done||prac.run||i===undefined)return null;z={kind:'mistake',fen:C.fen(g.s[i]),move:g.m[i].san,pv:g.ev[i][0].pv.slice(0,9),text:prac.msg||''}}
+ else if(ply&&!side.length&&g.done){const i=ply-1,m=g.m[i];if(!m.k||['book','forced'].includes(m.k)||/#/.test(m.san))return null;z={kind:'review',fen:C.fen(g.s[i]),move:m.san,grade:m.k,pv:g.ev[i][0].pv.slice(0,9),played:(playedLine(i)?.pv||[]).slice(0,9),text:explain(i)}}
+ if(!z||!/[a-z]/.test(z.text||z.title||''))return null;z.id=hash([z.kind,z.fen,z.move||'',z.bad||'',z.title||''].join('|'));return z}
+function offRow(){const z=offNow();if(!z)return'';const on=off.L.some(x=>x.id===z.id);return`<p class="offr"><button data-a="off" aria-pressed="${on}">${on?'Marked as off. Undo':'Explanation is off?'}</button></p>`}
+function offSave(){try{localStorage.pmOff=JSON.stringify(off)}catch{}cloudSoon();showOff()}
+function offFlip(){const z=offNow();if(!z)return;const i=off.L.findIndex(x=>x.id===z.id);if(i>=0)off.L.splice(i,1);else off.L=[...off.L,{...z,at:Date.now()}].slice(-60);offSave();say()}
+function showOff(){const e=$('offs');if(!e)return;e.hidden=!off.L.length;$('offn').textContent=`You marked ${off.L.length} explanation${off.L.length===1?'':'s'} as off. ${link?'They’re in your private repository, so they can be looked at and improved.':'They’re saved on this device and in your backup file.'}`}
+const myState=()=>JSON.parse(JSON.stringify({v:1,user:me,dev:{...link.dev,[link.id]:phone?'phone':'computer'},form,open:ostat,mine:own,prog,fixed,fix:fst,day,off}));
+function useState(o){link.dev=o.dev;const put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};form=o.form;ostat=o.open;own=o.mine;prog=o.prog;fixed=o.fixed;fst=o.fix;off=o.off;put('pmOff',off);showOff();if(!trn?.day)day=o.day;put('pmForm',form);put('pmOpen',ostat);put('pmMine',own);put('pmProg',prog);put('pmFixed',fixed);put('pmFix',fst);if(!trn?.day)put('pmDay',day)}
 async function cloudRun(){const L=link;L.id||=Math.random().toString(36).slice(2,10);const P='/repos/'+L.repo,gone=()=>link!==L;
  if(!checked){const x=await hub(P);if(gone())return;if(!x.private){link=null;saveLink();throw Error('That repository is public, so syncing was turned off. Use a private one.')}checked=true}
  for(let tries=0;;tries++){let ref=null;try{ref=(await hub(`${P}/git/ref/heads/${BR}`)).object.sha}catch(e){if(e.code!==404&&e.code!==409)throw e}
@@ -557,7 +578,7 @@ function applyLook(save){const R=document.documentElement.style;R.setProperty('-
  if(save)try{localStorage.pmStyle=JSON.stringify(look)}catch{$('gmsg').textContent=$('ownmsg').textContent='These images are too large to remember, so they will be gone next time. Try smaller files.'}
  $('theme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v[0]} board</option>`).join('')+'<option value="custom">Custom board</option>';$('theme').value=look.theme;
  $('pset').innerHTML=Object.entries(SETS).map(([k,v])=>`<option value="${k}">${v[0]} pieces</option>`).join('')+(look.own?'<option value="own">My own pieces</option>':'');$('pset').value=look.set;
- $('cl').value=look.l;$('cd').value=look.d;$('hl').value=look.l;$('hd').value=look.d;$('auto').checked=look.auto;$('arr').value=look.arrows;$('speed').value=look.speed;$('names').checked=look.names;$('bsize').value=look.size;$('bval').textContent=look.size+'%';R.setProperty('--bs',look.size+'%');R.setProperty('--bn',look.size/100);
+ $('cl').value=look.l;$('cd').value=look.d;$('hl').value=look.l;$('hd').value=look.d;$('auto').checked=look.auto;$('deepb').checked=!!look.deep;$('arr').value=look.arrows;$('speed').value=look.speed;$('names').checked=look.names;$('bsize').value=look.size;$('bval').textContent=look.size+'%';R.setProperty('--bs',look.size+'%');R.setProperty('--bn',look.size/100);
  $('bprev').innerHTML=piece('N')+`<b class="badge${icon('best')?' pic':''}" style="background:${icon('best')?'none':G.best[2]};color:${inkOn(G.best[2])}">${icon('best')||esc(G.best[1])}</b>`;
  $('gc').innerHTML=Object.keys(G).map(k=>`<div class="gr"><input type="color" data-k="${k}" id="g-${k}" aria-label="${G[k][0]} color" value="${G[k][2]}"><input type="text" maxlength="2" data-m="${k}" id="m-${k}" aria-label="${G[k][0]} mark" value="${esc(G[k][1])}">${icon(k)}<span>${G[k][0]}</span></div>`).join('')}
 const piece=p=>{const w=C.white(p),l=p.toLowerCase();if(look.set==='own'&&look.own)return`<img alt="" src="${esc(look.own[(w?'w':'b')+l])}">`;const[,a,base]=SETS[look.set]||SETS.classic;return`<svg viewBox="0 0 40 40" fill="${w?'#fff':'#2b2036'}" stroke="${w?'#2b2036':'#e6dcf2'}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${a[l].replace('INK',w?'#2b2036':'#fff')}${base}</svg>`};
@@ -617,6 +638,27 @@ function stopFrames(s,m){const v=saysStop(s,m);if(!v||v.kind==='mate')return[];c
 function payback(s,a,pv,me,fine){let p=a;const P=[a],M=[];for(const u of pv){const m=C.from(p,u);if(!m)break;M.push(m);p=C.make(p,m);P.push(p);if(!C.legal(p).length)return C.check(p)&&p.t!==me&&M.length<=7?M.length:0}
  const d=k=>mat(P[k],me)-mat(s,me),need=Math.max(0,d(0)+1),calm=k=>!C.check(P[k])&&!(P[k-1].b[M[k-1].t]&&see(P[k],M[k-1].t)>=1),later=[];for(let k=1;k<P.length;k++)if(calm(k))later.push(k);
  for(let k=1;k<=Math.min(5,M.length);k+=2)if(d(k)>=need&&see(P[k],M[k-1].t)<1&&(fine&&k===1||later.some(i=>i>k)&&later.every(i=>i<k||d(i)>=need)))return k;return 0}
+// ---------- Mistakes that lose nothing at once: what the reply threatens (tested by letting the mover pass), what it did to the pawns or king, and how the game changed.
+const STAND=[[92,'winning'],[72,'much better'],[58,'better'],[42,'about even'],[28,'worse'],[8,'much worse'],[-1,'losing']],stand=v=>STAND.find(x=>v>=x[0])[1];
+function shift(s,a,p){const w=s.t==='w'?'White':'Black',x=stand(mine(a,s.t)),y=stand(mine(p,s.t));return x!==y?`${w} goes from ${x} to ${y}.`:x==='about even'?`The game is still about even, but ${w} gave up some ground.`:/worse|losing/.test(x)?`${w} was already ${x}, and this makes it harder.`:`${w} is still ${x}, but by less.`}
+const twins=(s,c)=>[0,1,2,3,4,5,6,7].filter(x=>[1,2,3,4,5,6].filter(y=>pawnOn(s,x,y,c)).length>1);
+// Damage that is still there a few moves into the played line, and would not be there after the best move.
+function scar(s,pv,bpv){const me=s.t,w=me==='w'?'White':'Black',{P,M}=follow(s,pv),B=follow(s,bpv).P,at=Math.min(4,M.length),e=P[at],b=B[Math.min(at,B.length-1)],q=x=>x.b.some(p=>p==='q')||x.b.some(p=>p==='Q');
+ const own=x=>[...(x.c||'')].filter(z=>/[KQ]/.test(z)===(me==='w')&&/[KQkq]/.test(z)).length,castled=L=>L.some((m,j)=>j%2===0&&P[j]&&/^[Kk]$/.test(P[j].b[m.f]||'')&&Math.abs(m.f-m.t)===2);
+ if(own(s)&&!own(P[1])&&!castled(M)&&/^k$/i.test(s.b[M[0].f]))return`${w} can no longer castle.`;
+ const d=twins(e,me).filter(x=>!twins(s,me).includes(x)&&!twins(b,me).includes(x));if(d.length)return`It leaves ${w} with doubled pawns on the ${'abcdefgh'[d[0]]}-file.`;
+ if(q(s)&&!q(e)&&q(b))return'The queens come off.';return''}
+const faults=new Map,faultOf=(s,m)=>faults.get(stopKey(s,m))?.v||null;
+function findFault(s,m,l,a,o={}){const k=stopKey(s,m),e0=faults.get(k);if(e0)return e0.p;const z={v:null};faults.set(k,z);return z.p=(async()=>{const pv=l.pv,n=C.make(s,m),u=pv[1]&&C.from(n,pv[1]);if(!u||!pool.length)return null;
+ const n2=C.make(n,u),op=n.t,rs=C.san(n,u);if(!C.legal(n2).length)return null;const v={how:shift(s,a,l),scar:scar(s,pv,a.pv)};
+ if(!C.check(n2)){const F=flipTurn(n2),opt={first:1,more:14-$('depth').value,...o},[T,N]=await Promise.all([think(F,{...opt,k:2}),think(n2,{...opt,k:1})]);if(!T[0]?.pv.length||!N[0]){faults.delete(k);return null}
+  const c=C.from(F,T[0].pv[0]),up=mine(T[0],op)-mine(N[0],op),mt=(T[0].mate||0)*(op==='w'?1:-1),cs=c&&C.san(F,c);
+  if(c&&up>=10){const h=mt>0?null:haul(F,T[0].pv,op);
+   if(mt>0&&mt<=4)v.threat=/#/.test(cs)?`threatening ${cs}, checkmate`:`threatening ${cs}, which forces checkmate`;
+   else if(h&&!h.many&&!h.queen&&h.e<=5&&!(prize(h)==='p'&&!F.b[c.t]&&!/\+/.test(cs))){const won=h.L.length?`${some(h.W)} for ${some(h.L)}`:those(h.W);v.threat=h.e===1&&h.W.length===1?`threatening to win ${won}`:`threatening ${cs}, which would win ${won}`}
+   else if(h?.queen)v.threat=`threatening ${cs}, which would get a new queen`;
+   if(v.threat)v.test={fen:C.fen(F),pv:T[0].pv.slice(0,7),up}}}
+ z.v=v;return v})().catch(()=>null)}
 const baitOf=(s,m)=>stops.get(stopKey(s,m))?.b||null;
 // The piece is taken, and the engine's answer is played out until it has paid off.
 function baitFrames(s,m){const v=baitOf(s,m);if(!v)return[];const n=C.make(s,m),me=s.t,[w,op]=me==='w'?['White','Black']:['Black','White'],a=C.make(n,v.u),what=v.q===m.t&&s.b[m.t]?'back':v.q===m.t?`the ${NAME[n.b[v.q].toLowerCase()]}`:the(n,v.q);
@@ -811,7 +853,7 @@ function wentRow(){const c=g.done?myColor():'',L=c?slips(c):[];return L.length?`
 const errs=()=>g.m.map((m,i)=>i).filter(i=>BAD.includes(g.m[i].k)&&g.s[i].t===(flip?'b':'w'));
 function lookUp(){if(!g.done||trn||walk||prac)return;for(const i of[ply-1,ply]){const m=g.m[i];if(!m||['book','forced','brilliant','forcedmate'].includes(m.k))continue;const s=g.s[i],a=BAD.includes(m.k)?C.from(s,g.ev[i][0].pv[0]||''):m.m,G0=g;
   const go=(p,x)=>{if(x&&!stops.has(stopKey(p,x)))findStop(p,x).then(v=>{if(v&&g===G0&&ply===i+1&&!trn)say()})};go(s,a);
-  if(BAD.includes(m.k)){const u=playedLine(i)?.pv[1];if(u)go(g.s[i+1],C.from(g.s[i+1],u))}}}
+  if(BAD.includes(m.k)){const l=playedLine(i),u=l?.pv[1];if(u){go(g.s[i+1],C.from(g.s[i+1],u));if(!faults.has(stopKey(s,m.m))&&!misses(i)&&!problem(i,l.pv))findFault(s,m.m,l,g.ev[i][0]).then(v=>{if(v&&g===G0&&ply===i+1&&!trn)say()})}}}}
 function say(){lookUp();const e=$('say');let h;
  if(walk)h=`<div class="t">${esc(walk.title)}</div><p>${esc(walk.fr[walk.at].text)}</p><div class="row"><button data-a="wb" ${walk.at?'':'disabled'}>Back</button><button data-a="wp">${walk.at===walk.fr.length-1?'Replay':(walk.play?'Pause':'Play')+' <kbd>Space</kbd>'}</button><button data-a="wn" ${walk.at<walk.fr.length-1?'':'disabled'}>Next</button><button class="go" data-a="wx">Done${walk.at===walk.fr.length-1?' <kbd>Space</kbd>':''}</button></div>`;
  else if(trn)h=trnSay();
@@ -821,7 +863,7 @@ function say(){lookUp();const e=$('say');let h;
  else if(side.length){const l=side[side.length-1].ev?.[0];h=`<div class="t">Side line: ${side.map(x=>x.san).join(' ')}</div><p>${l?`Score ${show(l)}. ${l.pv.length?'Best continuation: '+line(cur(),l.pv):'The game would end here.'}`:'Thinking…'}</p><div class="row"><button data-a="undo">Undo</button><button class="go" data-a="back">Back to the game</button></div>`}
  else if(!ply)h=`<div class="t">${esc(g.open||'Starting position')}</div><p>${went()||phone?went()||'Step through with the arrows under the board, or play your own move to see what the engine thinks.':'Step through with the arrow keys, or play your own move on the board to see what the engine thinks. Right-click a square to mark it, or hold and drag to draw an arrow.'}${g.sample?' This is a sample, Morphy’s 1858 opera house game.':''}</p>${(o=>o||went()?`<div class="row">${wentRow()}`+(!o?'</div>':`<button data-a="open" data-k="${o.i}">Practice ${o.vs?`playing against ${esc(o.nm)}`:`the ${esc(o.n)}`}</button></div>`):'')(openOf())}`;
  else{const m=g.m[ply-1],s=g.s[ply-1];h=`<div class="t">${s.n}${s.t==='w'?'.':'…'} ${m.san}${m.k?`: ${G[m.k][0].toLowerCase()}`:''}</div><p>${m.k?esc(explain(ply-1)):'Analyzing this move…'}</p>${walkButtons(m)}`}
- if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
+ h+=offRow();if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 function keysUI(){const k=g.done?g.m.map((m,i)=>i).filter(i=>g.m[i].loss>=8&&BAD.includes(g.m[i].k)).sort((a,b)=>g.m[b].loss-g.m[a].loss).slice(0,4).sort((a,b)=>a-b):[];
  $('keys').innerHTML=k.length?'<h2>Turning points</h2>'+k.map(i=>`<button data-i="${i+1}"><b>${g.s[i].n}${g.s[i].t==='w'?'.':'…'} ${g.m[i].san}</b>−${Math.round(g.m[i].loss)}</button>`).join(''):''}
 function graph(){const v=$('graph'),W=v.clientWidth||400,H=110,n=g.m.length,x=i=>i/n*W,y=l=>H-chance(l[0])/100*H,p=[];g.s.forEach((_,i)=>{if(g.ev[i])p.push([x(i),y(g.ev[i])])});
@@ -898,11 +940,13 @@ function tactic(s,pv,mate,back){const me=s.t,P=[s],M=[];for(const u of pv.slice(
  return{k:'combo',by:pc(0),gain}}
 const strikesKing=(n,q)=>{const k=n.b.indexOf(n.t==='w'?'K':'k');return C.legal({...flipTurn(n),b:n.b.map((p,i)=>i===k?(n.t==='w'?'Q':'q'):p)},true).some(x=>x.f===q&&x.t===k)};
 const phaseOf=s=>s.b.filter(p=>p&&/[nbrq]/i.test(p)).length<=6?'end':s.n<=10?'open':'mid';
+// The most valuable piece a line wins, as a letter: what a mistake was about.
+function prize(h){return h?.W?.length?h.W.map(z=>z.p.toLowerCase()).sort((a,b)=>VAL[b]-VAL[a])[0]:h?.queen?'p':''}
 function sortMistake(i){const s=g.s[i],n=g.s[i+1],a=g.ev[i][0],p=playedLine(i),mt=l=>(l.mate||0)*(s.t==='w'?1:-1),ph=phaseOf(s);
  const mv=g.m[i].m,cap=s.b[mv.t]?VAL[s.b[mv.t].toLowerCase()]:0,nb=net(s,a.pv,s.t),np=net(s,p.pv,s.t),diff=nb-np>=1; // material counts from before the move, and only what the better move would have changed
  const by=(q,u)=>{const m=u&&C.from(q,u);return m?q.b[m.f].toLowerCase():''};
  let M=tactic(s,a.pv,mt(a)>0)||{k:'combo',by:by(s,a.pv[0])},A=tactic(n,p.pv.slice(1),mt(p)<0,[mv.t,cap])||{k:'combo',by:by(n,p.pv[1])};if(M&&M.k!=='mate')M=diff&&nb>=1?{...M,gain:nb}:null;if(A&&A.k!=='mate')A=np<=-1&&(A.k==='hang'||diff&&haul(s,p.pv,n.t,1))?{...A,gain:-np}:null;if(M&&M.k!=='mate'&&M.k!=='hang'&&!haul(s,a.pv,s.t))M=null;
- if(A&&(!M||A.gain>M.gain||A.k==='hang'&&M.k!=='hang'&&M.k!=='mate'||A.gain===M.gain&&(A.k!=='combo'||M.k==='combo')))return{k:'a-'+A.k,by:A.by,ph,gain:A.gain};if(M)return{k:'m-'+M.k,by:M.by,ph,gain:M.gain};return{k:ph,by:s.b[g.m[i].m.f].toLowerCase(),ph,gain:0}}
+ if(A&&(!M||A.gain>M.gain||A.k==='hang'&&M.k!=='hang'&&M.k!=='mate'||A.gain===M.gain&&(A.k!=='combo'||M.k==='combo'))){const x=p.pv[1]&&C.from(n,p.pv[1]);return{k:'a-'+A.k,by:A.by,ph,gain:A.gain,pc:A.k==='hang'&&x&&n.b[x.t]?n.b[x.t].toLowerCase():prize(haul(s,p.pv,n.t,1))}}if(M){const x=C.from(s,a.pv[0]);return{k:'m-'+M.k,by:M.by,ph,gain:M.gain,pc:M.k==='hang'&&x&&s.b[x.t]?s.b[x.t].toLowerCase():prize(haul(s,a.pv,s.t))}}return{k:ph,by:s.b[g.m[i].m.f].toLowerCase(),ph,gain:0,pc:''}}
 // Mistakes from all the reviewed games in the list. Solved ones are remembered and don't come back.
 // Mistakes you have solved, and when. One comes back only if a game played after that has the same type of mistake.
 let fixed={};try{const x=JSON.parse(localStorage.pmFixed||'{}');fixed=Array.isArray(x)?Object.fromEntries(x.map(k=>[k,Date.now()])):x;if(Array.isArray(x))localStorage.pmFixed=JSON.stringify(fixed)}catch{}
@@ -910,11 +954,11 @@ const fixKey=i=>hash(g.pgn)+':'+i;
 function noteFixed(k){fixed[k]=Date.now();const K=Object.keys(fixed);if(K.length>3000)for(const x of K.sort((a,b)=>fixed[a]-fixed[b]).slice(0,-3000))delete fixed[x];try{localStorage.pmFixed=JSON.stringify(fixed)}catch{}cloudSoon()}
 function fromSaved(pgn){const x=parsePGN(pgn),c=saved[hash(x.pgn)],old=g;if(!c)return null;g=x;try{fill(c)}finally{g=old}return x}
 // Everything that went wrong in your LAST most recent rapid games, one entry per mistake. When a newer game comes in, the oldest drops out.
-const LAST=50,STD=16,keys=new WeakMap,keyOf=x=>{let k=keys.get(x);if(!k)keys.set(x,k=hash(x.pgn.replace(/\r/g,'').trim()));return k};
+const LAST=50,STD=16,DEEP=19,keys=new WeakMap,keyOf=x=>{let k=keys.get(x);if(!k)keys.set(x,k=hash(x.pgn.replace(/\r/g,'').trim()));return k};
 const rapid=()=>games.filter(x=>!unread.has(keyOf(x))).sort((a,b)=>b.end_time-a.end_time),recent=()=>rapid().slice(0,LAST),unread=new Set; // unread: games whose moves could not be read
 let errCache={};
 // What went wrong, for practice: `why` once the position is solved, `hint` before that, which doesn't give the answer away.
-function tell(i,pv){const{k}=sortMistake(i),bad=problem(i,pv),ms=k[1]==='-'&&k[0]==='m'?misses(i):'';const dull=x=>/taking back on|stepping out of check|, trading /.test(x),an=answer(i,pv),soft=an&&!dull(an)?an:`Nothing is lost at once, but it gives up ${Math.round(g.m[i].loss)} points of winning chances.`;return{why:ms||bad||soft,hint:k==='m-mate'?'There was a forced checkmate here.':k[1]==='-'&&k[0]==='m'?'There was a chance to win material here.':bad||soft}}
+function tell(i,pv){const{k}=sortMistake(i),bad=problem(i,pv),ms=k[1]==='-'&&k[0]==='m'?misses(i):'';const an=answer(i,pv),soft=an&&(faultOf(g.s[i],g.m[i].m)||!dull(an))?an:`Nothing is lost at once. ${shift(g.s[i],g.ev[i][0],playedLine(i))}`;return{why:ms||bad||soft,soft:!ms&&!bad,how:shift(g.s[i],g.ev[i][0],playedLine(i)),hint:k==='m-mate'?'There was a forced checkmate here.':k[1]==='-'&&k[0]==='m'?'There was a chance to win material here.':bad||soft}}
 function mistakesOf(x,z){const h=keyOf(z),c=x.h.White?.toLowerCase()===me.toLowerCase()?'w':'b',E=[],v=x.h[c==='w'?'Black':'White']||'someone',d=x.h.Date||'',when=/^\d{4}\.\d\d\.\d\d$/.test(d)?new Date(d.replace(/\./g,'-')+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
  return within(x,()=>{x.m.forEach((m,i)=>{if(!BAD.includes(m.k)||m.loss<10||m.lop||x.s[i].t!==c)return;const pv=playedLine(i).pv;E.push({key:h+':'+i,...sortMistake(i),s:x.s[i],prev:i?{s:x.s[i-1],m:x.m[i-1].m}:null,u:C.uci(m.m),re:pv[1],clk:m.clk,san:m.san,loss:m.loss,...tell(i,pv),spent:m.spent,v,when,d:z.end_time*1000,S:startClock(x.h),o:openOf(c)?.i})});E.T=clockOf(c);return E})}
 const tally=E=>{const k={};for(const e of E)k[e.k]=(k[e.k]||0)+1;return k};
@@ -922,7 +966,7 @@ function myErrors(){const L=[],last={};let n=0,moved=false;for(const z of recent
   if(errCache[h]?.at!==c0.at){let E=[];try{E=mistakesOf(fromSaved(z.pgn),z)}catch{}errCache[h]={at:c0.at,E,T:E.T}}
   L.push(...errCache[h].E);
   // Counts made by an earlier version may have sorted this game's mistakes differently.
-  const c=progOf().g[h];if(c&&errCache[h].E.length){const k=tally(errCache[h].E);if(JSON.stringify(Object.entries(k).sort())!==JSON.stringify(Object.entries(c.k).sort())){c.k=k;moved=true}}}
+  const c=progOf().g[h];if(c&&c0.d<=STD&&errCache[h].E.length){const k=tally(errCache[h].E);if(JSON.stringify(Object.entries(k).sort())!==JSON.stringify(Object.entries(c.k).sort())){c.k=k;moved=true}}}
  if(moved)saveProg();
  for(const e of L)last[e.k]=Math.max(last[e.k]||0,e.d);for(const e of L){const at=fixed[e.key];e.back=!!at&&last[e.k]>at;e.fixed=!!at&&!e.back}return{n,L}}
 // ---------- Clock coach
@@ -954,14 +998,14 @@ function nextUp(){const p=prac;clearTimeout(pt);side=[];sel=-1;p.shown=p.wait=p.
  p.at++;p.run=true;const to=p.list[p.at],ms=Math.max(60,Math.min(280,1800/(to-ply)));if(look.speed==='instant'||matchMedia('(prefers-reduced-motion:reduce)').matches)return pose();
  const go=()=>{if(prac!==p||!p.run)return;if(ply>=to)return pose();ply++;slide={m:g.m[ply-1].m,ms:ms*.85};draw();pt=setTimeout(go,ms)};go()}
 $('prac').onclick=()=>{endWalk();prac={list:errs(),at:0,right:0};pose()};
-$('say').onclick=e=>{if(e.target.dataset.t){trnAct(e.target.dataset.t);return}const a=e.target.dataset.a,k=e.target.dataset.w;if(k){startWalk(k);return}
+$('say').onclick=e=>{if(e.target.dataset.t){trnAct(e.target.dataset.t);return}const a=e.target.dataset.a,k=e.target.dataset.w;if(k){startWalk(k);return}if(a==='off'){offFlip();return}
  if(a==='wx')doneWalk();if(a==='wb'||a==='wn')byHand(a==='wn'?1:-1);if(a==='wp')playWalk();
  if(a==='at')jump(+e.target.dataset.i);if(a==='mine'){flip=myColor()==='b';$('prac').onclick()}if(a==='open')trnStart(OPEN[e.target.dataset.k]);if(a==='undo')undo();if(a==='back'){side=[];sel=-1;draw()}if(a==='quit')jump(ply);
  if(a==='hint'&&prac&&!prac.wait&&!prac.shown&&!prac.solved){prac.hq=C.sq(g.ev[ply][0].pv[0]);draw()}if(a==='show'){clearTimeout(pt);side=[];prac.hq=null;prac.shown=true;prac.wait=false;prac.msg='Best was '+line(g.s[ply],g.ev[ply][0].pv)+'.';draw()}if(a==='next')pracNext();if(a==='again'){prac={list:prac.list,at:0,right:0};pose()}};
 $('copy').onclick=async()=>{const h=Object.entries(g.h).map(([k,v])=>`[${k} "${v.replace(/(["\\])/g,'\\$1')}"]`).join('\n');
  const t=h+'\n\n'+g.m.map((m,i)=>{const s=g.s[i];return`${s.t==='w'?s.n+'. ':s.n+'... '}${m.san} {${G[m.k][0]}, ${show(g.ev[i+1][0])}${BAD.includes(m.k)?', better '+line(s,g.ev[i][0].pv,4):''}}`}).join(' ')+' '+(g.h.Result||'*');
  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy annotated PGN',1800)};
-$('sty').onclick=()=>{applyLook();showSync();$('sdlg').showModal()};$('sok').onclick=()=>$('sdlg').close();
+$('sty').onclick=()=>{applyLook();showSync();showOff();$('sdlg').showModal()};$('sok').onclick=()=>$('sdlg').close();
 const relook=()=>{applyLook(true);draw();cloudSoon()};
 $('theme').onchange=e=>{look.theme=e.target.value;const x=THEMES[look.theme];if(x)[,look.l,look.d]=x;relook()};$('pset').onchange=e=>{look.set=e.target.value;relook()};
 for(const[i,k]of[['hl','l'],['hd','d']])$(i).onchange=e=>{let v=e.target.value.trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(v))v=v.replace(/./g,'$&$&');
@@ -971,7 +1015,7 @@ for(const[i,k]of[['cl','l'],['cd','d']])$(i).onchange=e=>{look[k]=e.target.value
 $('gc').onchange=e=>{const{k,m}=e.target.dataset;if(k)look.g[k]=e.target.value;if(m)look.mk[m]=e.target.value.trim();relook()};
 $('gimg').onchange=async e=>{let n=0;for(const f of e.target.files){let k=f.name.toLowerCase().replace(/\.[a-z]+$/,'').replace(/[^a-z]/g,'');k=ALIAS[k]||k;if(!G[k]&&!ENDS.includes(k))continue;look.ic[k]=await new Promise(z=>{const q=new FileReader;q.onload=()=>z(q.result);q.readAsDataURL(f)});n++}
  e.target.value='';$('gmsg').textContent=n?`${n} icon${n>1?'s':''} in use.`:'No file name matched a grade. Use names like brilliant.png or blunder.png.';relook()};
-$('gclr').onclick=()=>{look.ic={};look.mk={};$('gmsg').textContent='Back to the built-in marks.';relook()};$('names').onchange=e=>{look.names=e.target.checked;relook()};$('bsize').oninput=e=>{look.size=+e.target.value;applyLook(true)};$('speed').onchange=e=>{look.speed=e.target.value;relook()};$('arr').onchange=e=>{look.arrows=+e.target.value;relook()};$('auto').onchange=e=>{look.auto=e.target.checked;relook()};$('sreset').onclick=()=>{look=stock();relook()};
+$('offc').onclick=()=>{off={c:Date.now(),L:[]};offSave();say()};$('deepb').onchange=e=>{look.deep=e.target.checked;relook();if(look.deep&&me&&!batch&&progOf().on)reviewRecent(true);else if(!look.deep&&batch?.deep)stopBatch('')};$('gclr').onclick=()=>{look.ic={};look.mk={};$('gmsg').textContent='Back to the built-in marks.';relook()};$('names').onchange=e=>{look.names=e.target.checked;relook()};$('bsize').oninput=e=>{look.size=+e.target.value;applyLook(true)};$('speed').onchange=e=>{look.speed=e.target.value;relook()};$('arr').onchange=e=>{look.arrows=+e.target.value;relook()};$('auto').onchange=e=>{look.auto=e.target.checked;relook()};$('sreset').onclick=()=>{look=stock();relook()};
 $('own').onchange=async e=>{const o={};for(const f of e.target.files){const x=/(?:^|[^a-z])(w|b|white|black)[ _-]?(pawn|knight|bishop|rook|queen|king|[pnbrqk])\.[a-z]+$/i.exec(f.name);if(!x)continue;const n=x[2].toLowerCase();o[x[1][0].toLowerCase()+(n==='knight'?'n':n[0])]=await new Promise(k=>{const z=new FileReader;z.onload=()=>k(z.result);z.readAsDataURL(f)})}
  e.target.value='';const miss=[...'wb'].flatMap(c=>[...'pnbrqk'].map(p=>c+p)).filter(k=>!o[k]);if(miss.length){$('ownmsg').textContent=`Still missing: ${miss.join(', ')}. Pick all 12 files together.`;return}$('ownmsg').textContent='Your pieces are in use.';look.own=o;look.set='own';relook()};
 $('m20b').onclick=()=>{$('dlg').close();if(me){if(!batch&&progOf().on&&!todo().length)sync(me);else reviewRecent()}else{$('user').scrollIntoView({block:'center'});$('user').focus()}};
@@ -1142,7 +1186,7 @@ const tenths=q=>q>=95?'Nearly all':`About ${Math.round(q/10)} in 10`;
 // usually a small inaccuracy, sometimes a real mistake. ofil.s says how often.
 const SLIP={n:0,s:5,o:2};
 // Puzzles from the Lichess database (CC0): rating|kind|position|the losing move, then the moves that punish it. A last field marks positions that already hold a threat before that move.
-let puz;const PUZ=()=>puz??=(()=>{const P={};($('puz')?.textContent||'').trim().split('\n').forEach((l,i)=>{const[r,k,fen,mv,th,pm]=l.split('|');if(mv)(P[k]??=[]).push({i,r:+r,fen,mv:mv.split(' '),th:!!th,pm})});return P})();
+let puz;const PUZ=()=>puz??=(()=>{const P={};($('puz')?.textContent||'').trim().split('\n').forEach((l,i)=>{const[r,k,fen,mv,th,pm,pc,ph]=l.split('|');if(mv)(P[k]??=[]).push({i,r:+r,fen,mv:mv.split(' '),th:!!th,pm,pc,ph})});return P})();
 // A puzzle's position and, when its game is known, the opponent's move that led to it.
 function setup(p){const b=C.load(p.fen),m=p.pm&&C.from(b,p.pm);return m?{s:C.make(b,m),base:b,path:[m]}:{s:b,base:b,path:[]}}
 let fst={k:{},seen:[]};try{fst={...fst,...JSON.parse(localStorage.pmFix||'{}')}}catch{}
@@ -1191,19 +1235,24 @@ async function fixPrepare(T){if(T.fix==='threat')return threatPrepare(T);if(T.ag
  if(T.solo){for(;;){const L=Object.keys(T.own).filter(k=>T.own[k].length).sort((a,b)=>T.own[b][0].loss-T.own[a][0].loss);if(!L.length)return T.again.shift()?.p||null;T.left--;const p=await mineOf(T,L[0],T.own[L[0]].shift());if(!live(T))return null;if(p)return p}}
  for(let z=0;z<25;z++){if(!live(T))return null;const turn=T.turn++,sum=T.kinds.reduce((a,x)=>a+x[1],0);if(turn%3===0||!T.cur){let q=Math.random()*sum;T.cur=(T.kinds.find(x=>(q-=x[1])<=0)||T.kinds[0])[0]}
   const k=T.cur,mineFirst=turn%3===0||!PUZ()[pkind(k)];
-  if(mineFirst){const e=T.own[k]?.shift();if(e){const p=await mineOf(T,k,e);if(!live(T))return null;if(!p)continue;return p}
+  if(mineFirst){const e=T.own[k]?.shift();if(e){const p=await mineOf(T,k,e);if(!live(T))return null;if(!p)continue;T.like=e;return p}
    if(!PUZ()[pkind(k)]){if(T.kinds.every(([x])=>!T.own[x]?.length&&!PUZ()[pkind(x)]))return null;T.cur=null;T.turn=0;continue}}
   const p=await similar(T,k);if(p)return p}return null}
 // A mistake of your own as a position to solve, or null when a longer look says it wasn't much of a mistake.
 async function mineOf(T,k,e){const ev=await think(e.s,{t:1,first:1,more:4,k:4});if(!live(T))return null;const y=ev.find(l=>l.pv[0]===e.u)||(await think(e.s,{t:1,first:1,only:e.u,more:4}))[0];if(!live(T))return null;
     if(!ev[0]?.pv.length||!y||given(ev[0],y,e.s.t)<8)return null;
+ if(e.soft&&y.pv[1]){const um=C.from(e.s,e.u),n=C.make(e.s,um),q=C.from(n,y.pv[1]);const fv=await findFault(e.s,um,y,ev[0],{t:1});if(!live(T))return null;if(fv)fv.how=e.how;const x=q&&allows(e.s,um,n,q,gist(n,q,y.pv.slice(2),e.s.b[um.t]?um.t:undefined));if(x)e={...e,why:x,hint:x}}
  findStop(e.s,C.from(e.s,ev[0].pv[0]),{t:1});return{k,own:e,easy:true,bad:e.u,why:e.why,hint:e.hint,s:e.s,ev,base:e.prev?.s||e.s,path:e.prev?[e.prev.m]:[],name:`Your game against ${e.v}${e.when?`, ${e.when}`:''}`,from:0,l:{mv:[]}}}
 const pkind=k=>k.replace(/^[am]-/,'');
-async function similar(T,k){const f=fof(k),L=PUZ()[pkind(k)].filter(p=>!fst.seen.includes(p.i)).sort((a,b)=>Math.abs(a.r-f.lv)-Math.abs(b.r-f.lv)).slice(0,20);if(!L.length){fst.seen=[];return null}
+// Which of your mistakes the next similar positions should look like: the one just shown, or one of that kind, the costly ones more often.
+function likeOf(T,k){if(T.like?.k===k)return T.like;const L=myErrors().L.filter(e=>e.k===k);let q=Math.random()*L.reduce((a,e)=>a+Math.min(50,e.loss),0);return L.find(e=>(q-=Math.min(50,e.loss))<=0)||L[0]||null}
+// Closest first: same piece, same stage of the game, and near your level.
+function closest(k,like,lv,seen){return PUZ()[pkind(k)].filter(p=>!seen.includes(p.i)).map(p=>({p,d:Math.abs(p.r-lv)/100+(like?.pc&&p.pc!==like.pc?6:0)+(like&&p.ph!==like.ph?4:0)})).sort((a,b)=>a.d-b.d).map(x=>x.p)}
+async function similar(T,k){const f=fof(k),like=likeOf(T,k),L=closest(k,like,f.lv,fst.seen).slice(0,12);if(!L.length){fst.seen=[];return null}
  const p=rnd(L),{s:s0,base,path}=setup(p),m0=C.from(s0,p.mv[0]);fst.seen.push(p.i);fst.seen=fst.seen.slice(-1500);fsave();if(!m0)return null;const s1=C.make(s0,m0),z={k,sim:true,pr:p.r,from:0,l:{mv:[]},name:'Similar position'};
  // For things you allow, you mostly get the moment before the slip, and have to avoid it.
  if(k[0]==='a'&&Math.random()<.67){const ev=await think(s0,{t:1,first:1,more:4,k:4});if(!live(T))return null;const y=ev.find(l=>l.pv[0]===p.mv[0])||(await think(s0,{t:1,first:1,only:p.mv[0],more:4}))[0];if(!live(T))return null;
-  if(ev[0]?.pv.length&&y&&given(ev[0],y,s0.t)>=10){const r=C.from(s1,p.mv[1]),x=r&&gist(s1,r,p.mv.slice(2));findStop(s0,C.from(s0,ev[0].pv[0]),{t:1});return{...z,easy:true,bad:p.mv[0],why:!r?'':pkind(k)==='mate'?/#/.test(C.san(s1,r))?`It allows ${C.san(s1,r)}, checkmate.`:`${C.san(s1,r)} follows, and checkmate can’t be stopped.`:`${s1.t==='w'?'White':'Black'} answers with ${C.san(s1,r)}${x||''}.`,s:s0,ev,base,path}}}
+  if(ev[0]?.pv.length&&y&&given(ev[0],y,s0.t)>=10){const r=C.from(s1,p.mv[1]),x=r&&gist(s1,r,p.mv.slice(2));findStop(s0,C.from(s0,ev[0].pv[0]),{t:1});return{...z,easy:true,bad:p.mv[0],why:!r?'':pkind(k)==='mate'?/#/.test(C.san(s1,r))?`It allows ${C.san(s1,r)}, checkmate.`:`${C.san(s1,r)} follows, and checkmate can’t be stopped.`:loses(s0,m0,y.pv[1]===p.mv[1]?y.pv:p.mv)||`${s1.t==='w'?'White':'Black'} answers with ${C.san(s1,r)}${x||''}.`,s:s0,ev,base,path}}}
  const ev=await think(s1,{t:1,first:1,more:4,k:4});if(!live(T)||!ev[0]?.pv.length||ev[0].pv[0]!==p.mv[1])return null; // the engine and the puzzle have to agree
  findStop(s1,C.from(s1,ev[0].pv[0]),{t:1});return{...z,s:s1,ev,base:s0,path:[m0]}}
 // Keeps the score, and moves the difficulty of similar positions up or down with it.
@@ -1351,12 +1400,13 @@ const todo=()=>{const P=progOf();return rapid().filter((x,i)=>{const k=keyOf(x);
 const beat=()=>{try{localStorage.pmBusy=tab+'|'+Date.now()}catch{}},elsewhere=()=>{try{const[a,b]=(localStorage.pmBusy||'').split('|');return a&&a!==tab&&Date.now()-b<120000}catch{return false}};
 addEventListener('pagehide',()=>{if(batch)try{localStorage.removeItem('pmBusy')}catch{}});
 addEventListener('storage',e=>{if(e.key==='pmReviews')takeSaved();else if(e.key==='pmProg')takeProg();else return;if(me)list()});
-async function reviewOne(z,id){let x;try{x=parsePGN(z.pgn)}catch{unread.add(keyOf(z));return true}
+// D: Standard for every game first, then Deep if that is turned on. The progress chart keeps the Standard counts, so it compares like with like.
+async function reviewOne(z,id,D=STD){let x;try{x=parsePGN(z.pgn)}catch{unread.add(keyOf(z));return true}
  const c=saved[hash(x.pgn)],on=()=>batch===id;
- if(c?.d===STD&&c.r===2)within(x,()=>fill(c));
- else{await Promise.all(x.s.map((s,i)=>search(s,{d:STD,b:id}).then(l=>{x.ev[i]=l.length?l:[{cp:0,pv:[]}];beat()})));if(!on())return false;
-  const all=()=>within(x,()=>x.m.forEach((m,i)=>gradeMove(i)));all();await Promise.all(x.m.map((m,i)=>verify(i,x,STD,id,on).then(beat)));if(!on())return false;all();x.done=true;keep(x,STD)}
- const k=tally(mistakesOf(x,z));progOf().g[keyOf(z)]={d:z.end_time,k};saveProg();return true}
+ if(c?.d===D&&c.r===2)within(x,()=>fill(c));
+ else{await Promise.all(x.s.map((s,i)=>search(s,{d:D,b:id}).then(l=>{x.ev[i]=l.length?l:[{cp:0,pv:[]}];beat()})));if(!on())return false;
+  const all=()=>within(x,()=>x.m.forEach((m,i)=>gradeMove(i)));all();await Promise.all(x.m.map((m,i)=>verify(i,x,D,id,on).then(beat)));if(!on())return false;all();x.done=true;keep(x,D)}
+ if(D!==STD&&progOf().g[keyOf(z)])return true;const k=tally(mistakesOf(x,z));progOf().g[keyOf(z)]={d:z.end_time,k};saveProg();return true}
 function stopBatch(why='Stopped. It carries on the next time you open the app.'){batch=null;for(let i=queue.length;i--;)if(queue[i].b)queue.splice(i,1);try{localStorage.removeItem('pmBusy')}catch{}if(why)$('omsg').textContent=why;list();if($('fdlg').open)openFix()}
 // Once a game is no longer among the latest LAST, its review and solved marks go; only its mistake counts stay. Pasted games (p) are kept, up to 20.
 function unload(){takeSaved();const pin=new Set(recent().map(keyOf)),open=hash(g.pgn),old=Object.keys(saved).filter(k=>!pin.has(k)&&!brief.has(k)&&k!==open),pasted=old.filter(k=>saved[k].p).sort((a,b)=>saved[b].at-saved[a].at).slice(0,20);
@@ -1373,7 +1423,12 @@ async function reviewRecent(auto){const m=$('omsg'),say=x=>{if(batch===id||!batc
  let done=0,T=0,why='';for(let L;batch===id&&(L=todo()).length;){id.at=done+1;id.goal=done+L.length;const min=Math.round((T?T/done:pace[STD]?pace[STD]*75000:0)*L.length/60000);
   say(`Reviewing game ${id.at} of ${id.goal} in the background${min>1?`, about ${min} minutes left`:''}. You can keep using the app or switch tabs, but keep this page open.`);list();if($('fdlg').open)openFix();
   const t0=Date.now();if(!await reviewOne(L[link&&phone?L.length-1:0],id)||batch!==id)return;done++;T+=Date.now()-t0}
- if(batch!==id)return;if(full&&R.length)unload();stopBatch(done?`Finished. ${done} rapid game${done===1?'':'s'} reviewed.`:R.length?`Your last ${R.length} rapid games are reviewed.`:'No rapid games on this account yet.')}
+ if(batch!==id)return;if(full&&R.length)unload();
+ const redo=()=>look.deep&&!phone?recent().filter(z=>saved[keyOf(z)]?.d<DEEP&&!unread.has(keyOf(z))):[];let was=0;T=0;
+ for(let N,L;batch===id&&(N=todo(),L=redo(),N.length||L.length);){const z=N[0]||L[0],D=N.length?STD:DEEP,t0=Date.now();id.deep=!N.length;id.at=was+1;id.goal=was+L.length+N.length;const min=Math.round((T&&was?T/was:pace[DEEP]?pace[DEEP]*75000:330000)*L.length/60000);
+  say(N.length?'Reviewing a new game in the background.':`Redoing game ${id.at} of ${id.goal} on Deep in the background, about ${min>90?`${Math.round(min/60)} hours`:`${Math.max(1,min)} minutes`} left. Your Standard reviews are ready to use meanwhile.`);list();if($('fdlg').open)openFix();
+  if(!await reviewOne(z,id,D)||batch!==id)return;if(D===DEEP){was++;T+=Date.now()-t0}else done++}
+ if(batch!==id)return;if(was)return stopBatch(`Finished. ${was} game${was===1?'':'s'} redone on Deep.`);stopBatch(done?`Finished. ${done} rapid game${done===1?'':'s'} reviewed.`:R.length?`Your last ${R.length} rapid games are reviewed.`:'No rapid games on this account yet.')}
 // ---------- Progress over time: mistakes per game, averaged over groups of games so one bad day doesn't swamp the line.
 function openProg(){const G=Object.values(progOf().g).sort((a,b)=>a.d-b.d),n=G.length,size=n>60?n>120?20:10:5,Q=[];for(let i=n;i>0;i-=size){const a=G.slice(Math.max(0,i-size),i);if(a.length<size&&Q.length)Q[0].G.unshift(...a);else Q.unshift({G:a})}
  const day=d=>new Date(d*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}),avg=(q,f)=>q.G.reduce((a,x)=>a+f(x),0)/q.G.length,sum=x=>Object.values(x.k).reduce((a,b)=>a+b,0),f1=x=>x.toFixed(1),span=q=>{const a=q.G[0],b=q.G[q.G.length-1];return`Games ${G.indexOf(a)+1} to ${G.indexOf(b)+1}, ${day(a.d)}${day(a.d)===day(b.d)?'':` to ${day(b.d)}`}`};
@@ -1433,6 +1488,6 @@ function open(d={}){applyLook();let last=d.pgn;try{last??=localStorage.pmGame}ca
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:g?.pgn,ply,flip,depth:$('depth').value,draft:$('pgn').value,dlg:$('dlg').open}));
 if(hot?.ready)hot.ready(open);else open(hot?.data??{});
 if($('web')&&phone&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('home').hidden=false;
-window.PM={haul,loses,misses,net,follow,last,trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
+window.PM={offNow,offFlip,get off(){return off},set off(x){off=x},reviewRecent,closest,likeOf,prize,findFault,faultOf,faults,shift,scar,allows,haul,loses,misses,net,follow,last,trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
 }
 </script></body></html>
