@@ -21,6 +21,7 @@ button.go{background:var(--hit);color:#21182d;border-color:var(--hit);font-weigh
 header nav{display:contents}header nav :is(svg,i){display:none}header svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}header #sty{display:grid;place-items:center;width:44px;padding:0;background:none;border-color:transparent;color:#fff;margin:0 -8px 0 -6px}header #sty:hover{background:#ffffff1f}header #new,header #opn,header #fix{color:var(--ink)}
 /* The tab you are on: a raised, lighter panel with an outline. */
 header nav button[aria-current]{background:linear-gradient(#8a6cc4,#6a4d9f);border-color:#c3abee;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff59,0 2px 6px #0006}
+@media(max-width:640px){body{min-height:max(100vh,var(--screen,0px))}@supports(height:100lvh){body{min-height:max(100lvh,var(--screen,0px))}}body.trn main{padding-top:calc(8px + min(12px,env(safe-area-inset-top)))}}
 *{touch-action:manipulation!important} /* quick double taps step through moves, so they must not zoom; pinching still works */
 
 .pick{display:flex;gap:8px;align-items:center;margin:0 0 10px}.pick span{width:64px}.hint{margin:-2px 0 0;color:var(--soft);font-size:14px}.pick button{flex:1;max-width:160px}.pick [aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
@@ -478,6 +479,10 @@ function findStop(s,m,o={}){const k=stopKey(s,m),e=stops.get(k);if(e)return e.p;
  const opt={first:1,more:14-$('depth').value,...o},quiet=!s.b[m.t]&&!m.p&&!/^O/.test(san)&&!C.check(s)&&!C.check(n)&&C.legal(n).length>1,f=flipTurn(s),nn=flipTurn(n);
  const[A,P,Z]=await Promise.all([think(n,{...opt,k:3}),quiet?think(f,{...opt,k:4}):[],quiet?think(nn,{...opt,k:1}):[]]);if(!A[0]?.pv.length||quiet&&!(P[0]?.pv.length&&Z[0]?.pv.length)){stops.delete(k);return null}
  const mt=(A[0].mate||0)*(me==='w'?1:-1);if(mt>0){z.v={kind:'mate',say:`, forcing checkmate in ${mt} more move${mt>1?'s':''}`};return z.v}
+ // The question everyone asks: can't they just take it? Look at every way to take a piece that seems free, and keep the best one if it still backfires.
+ const top=C.from(n,A[0].pv[0]);if(top&&!(n.b[top.t]&&top.t===m.t)&&C.legal(n).length>1){const free=[...n.b.keys()].filter(q=>n.b[q]&&C.white(n.b[q])===(me==='w')&&n.b[q].toLowerCase()!=='k'&&q!==top.t&&see(n,q)>=2).sort((a,b)=>(b===m.t)-(a===m.t)||VAL[n.b[b].toLowerCase()]-VAL[n.b[a].toLowerCase()]).slice(0,2);
+  for(const q of free){const X=[...new Set(C.legal(n).filter(x=>x.t===q&&(!x.p||x.p==='q')).map(C.uci))].slice(0,5),L=(await Promise.all(X.map(async u=>A.find(l=>l.pv[0]===u&&l.pv.length>5)||(await think(n,{...opt,only:u}))[0]))).filter(l=>l?.pv.length>1).map(l=>({l,cost:given(A[0],l,n.t)})).sort((a,b)=>a.cost-b.cost);
+   const c=L[0]?.cost;if(L.length!==X.length||!(c>=3))continue;const l=L[0].l,u=C.from(n,l.pv[0]),len=payback(s,C.make(n,u),l.pv.slice(1),me,mine(l,me)>=50)||(c>=15?1:0);if(len){z.b={q,l,u,cost:c,len};break}}}
  if(!quiet)return z.v;
  for(const l of P){if(!l.pv.length||given(P[0],l,f.t)>1.5)break;const u=l.pv[0],a=C.from(f,u),b=C.from(n,u);if(!a||!b||/^O/.test(C.san(f,a))||!!f.b[a.t]!==!!n.b[b.t])continue;
   const q=A.find(x=>x.pv[0]===u)||(await think(n,{...opt,only:u}))[0],y=q?.pv[1];if(!y)continue;const cost=given(A[0],q,n.t),N=C.make(n,b),F=C.make(f,a),c=C.from(N,y);
@@ -502,6 +507,20 @@ function stopFrames(s,m){const v=saysStop(s,m);if(!v||v.kind==='mate')return[];c
   return[{s:a,m:v.ex.u,text:`If ${op} overlooks it and plays ${C.san(n,v.ex.u)}…`,ev:[v.ex.q]},{s:C.make(a,b),m:b,text:`…${c}${/checkmate/.test(c)?'':` That costs ${op} about ${Math.round(v.ex.cost)} points of winning chances.`}`}]}
  const a=C.make(n,v.u),b=C.make(a,v.r),x=v.kind==='stop'?`${me} takes on ${C.name(v.r.t)}${v.pin?`, and ${v.pin} can’t take back because it’s pinned`:''}.`:caption(a,v.r);
  return[{s:a,m:v.u,text:`If ${op} plays ${C.san(n,v.u)} anyway…`,ev:[v.q]},{s:b,m:v.r,text:`…${x}${/checkmate/.test(x)?'':` That costs ${op} about ${Math.round(v.cost)} points of winning chances.`}`}]}
+// How far to play the answer to a capture: to checkmate, or to the first move that has the material back for good (or at once, if the engine still likes the position). 0 if neither comes soon.
+function payback(s,a,pv,me,fine){let p=a;const P=[a],M=[];for(const u of pv){const m=C.from(p,u);if(!m)break;M.push(m);p=C.make(p,m);P.push(p);if(!C.legal(p).length)return C.check(p)&&p.t!==me&&M.length<=7?M.length:0}
+ const d=k=>mat(P[k],me)-mat(s,me),need=Math.max(0,d(0)+1),calm=k=>!C.check(P[k])&&!(P[k-1].b[M[k-1].t]&&see(P[k],M[k-1].t)>=1),later=[];for(let k=1;k<P.length;k++)if(calm(k))later.push(k);
+ for(let k=1;k<=Math.min(5,M.length);k+=2)if(d(k)>=need&&see(P[k],M[k-1].t)<1&&(fine&&k===1||later.some(i=>i>k)&&later.every(i=>i<k||d(i)>=need)))return k;return 0}
+const baitOf=(s,m)=>stops.get(stopKey(s,m))?.b||null;
+// The piece is taken, and the engine's answer is played out until it has paid off.
+function baitFrames(s,m){const v=baitOf(s,m);if(!v)return[];const n=C.make(s,m),me=s.t,[w,op]=me==='w'?['White','Black']:['Black','White'],a=C.make(n,v.u),what=v.q===m.t&&s.b[m.t]?'back':v.q===m.t?`the ${NAME[n.b[v.q].toLowerCase()]}`:the(n,v.q);
+ const fr=[{s:a,m:v.u,text:`If ${op} takes ${what} with ${C.san(n,v.u)}…`,ev:[v.l]}],pv=v.l.pv.slice(1);let p=a,prev={t:v.u.t,took:n.b[v.u.t].toLowerCase(),n:1};
+ pv.slice(0,v.len).forEach((u,j)=>{const x=C.from(p,u);if(!x)return;const q=C.make(p,x),y=trade(p,q,prev,x)||caption(p,x,pv.slice(j+1));fr.push({s:q,m:x,text:j?y:'…'+y});prev={t:x.t,took:p.b[x.t]?.toLowerCase(),n:p.b[x.t]&&prev.t===x.t?prev.n+1:1};p=q});
+ if(C.legal(p).length){const d=mat(p,me)-mat(s,me),nm=NAME[n.b[v.q].toLowerCase()];fr[fr.length-1].text+=`${d>=1?` ${w} comes out ${d} point${d>1?'s':''} ahead.`:d===0&&mat(a,me)<mat(s,me)?` ${w} has won back what the ${nm} was worth.`:''}${v.cost>=5?` Taking costs ${op} about ${Math.round(v.cost)} points of winning chances.`:''}`}return fr}
+// Adds that to an explanation. When the main line already wins something, one sentence is enough; otherwise it is the explanation.
+function addBait(fr,s){const m=fr[1]?.m,v=m&&baitOf(s,m);if(!v)return false;const p=fr[fr.length-1].s,n=C.make(s,m),op=s.t==='w'?'Black':'White';
+ if(!C.legal(p).length||mat(p,s.t)-mat(s,s.t)>=2){const a=C.make(n,v.u),x=C.from(a,v.l.pv[1]);if(x&&v.q===m.t)fr[1].text+=` Taking ${s.b[m.t]?'back':`the ${NAME[n.b[v.q].toLowerCase()]}`} with ${C.san(n,v.u)} fails to ${C.san(a,x)}.`;return false}
+ if(v.q!==m.t&&(fr.length>3||stopFrames(s,m).length))return false;fr.length=2;return true}
 // ---------- Weaknesses and other lasting features, read off the board
 const isPawn=(n,q,c)=>q>=0&&q<64&&n.b[q]===(c==='w'?'P':'p');
 const pawnOn=(n,x,y,c)=>x>=0&&x<8&&y>=0&&y<8&&isPawn(n,y*8+x,c);
@@ -596,7 +615,7 @@ function trade(p,q,prev,m){if(!prev?.took||prev.t!==m.t||see(q,m.t)>=1)return'';
 function caption(s,m,rest){const n=C.make(s,m),san=C.san(s,m),v=s.b[m.t],who=s.t==='w'?'White':'Black',o=[];
  if(/#/.test(san))return`${san} is checkmate.`;
  if(v)o.push(`${who} takes the ${NAME[v.toLowerCase()]} on ${C.name(m.t)}`);else if(/^O/.test(san))o.push(`${who} castles`);else if(m.p)o.push(`${who} promotes`);else o.push(`${who} plays ${san}`);
- const f=pair(forks(s,m));if(f)o.push(`and attacks ${f} at once`);else if(C.check(n)&&v)o.push('with check');
+ const f=pair(forks(s,m));if(f)o.push(`and attacks ${f} at once`);else if(C.check(n)&&v){const k=n.b.indexOf(n.t==='w'?'K':'k'),by=C.legal(flipTurn(n),true).filter(x=>x.t===k).map(x=>x.f);o.push(by.length===1&&by[0]!==m.t?`with a discovered check from ${the(n,by[0])}`:'with check')}
  else{const h=C.legal(flipTurn(n),true).find(x=>x.f===m.t&&n.b[x.t]&&see(flipTurn(n),x.t)>=2);if(h)o.push(`and threatens ${the(n,h.t)}`)}
  if(v&&rest?.[0]&&o.length===1){const z=C.from(n,rest[0]),f=z&&z.t===m.t&&n.b[z.f].toLowerCase()==='p'?m.t&7:-1,c=C.opp(s.t),has=[...Array(8).keys()].some(y=>pawnOn(n,f,y,c));if(f>=0&&has)o.push(`and if a pawn takes back, ${who==='White'?'Black':'White'} has doubled pawns on the ${'abcdefgh'[f]}-file`)}
  if(rest&&o.length===1&&!v&&!m.p){const y=purpose(s,m,rest);if(y)o[0]=`${who} plays ${san}${y}`}
@@ -608,15 +627,15 @@ async function startWalk(kind){const G0=g,ply0=ply,P0=prac;if(kind!=='bad'&&kind
  const ex=kind==='ex',i=ex?prac.list[prac.at]:ply-1,m=g.m[i],s=g.s[i],t=s.t,bad=kind==='bad',pv=ex&&prac.line?prac.line:bad?playedLine(i).pv:kind==='sac'?[C.uci(m.m),...m.sound.split(':')[2].split(' ')]:kind==='idea'?playedLine(i).pv:g.ev[i][0].pv;
  const fr=[{s,m:null,text:ex?`${m.san} was the ${G[m.k][0].toLowerCase()} in the game. ${prac.line?`Your ${C.san(s,C.from(s,prac.line[0]))} holds up better. Here is how it can go on.`:explain(i)}`:bad?`This is the position before ${m.san}.`:`${t==='w'?'White':'Black'} to play. Here is ${kind==='sac'?'how the sacrifice works':kind==='idea'?`the idea behind ${m.san}`:'the engine’s idea'}.`}];
  const vague=bad&&!problem(i,pv),cut=kind==='sac'?settle1(s,pv,6):proof(s,vague?pv.slice(0,3):pv,bad);let p=s,prev=null;cut.forEach((u,j)=>{const z=C.from(p,u);if(!z)return;const q=C.make(p,z);let x=trade(p,q,prev,z)||!bad&&j===1&&cut.length>2&&reply(p,q,z,pv[2])||caption(p,z,cut.length>j?pv.slice(j+1):[]);if(bad&&j===0)x=`${x} That was the move in the game.`;if(bad&&j===1)x=problem(i,pv)||answer(i,pv)||x;fr.push({s:q,m:z,text:x});prev={t:z.t,took:p.b[z.t]?.toLowerCase(),n:p.b[z.t]&&prev?.t===z.t?prev.n+1:1};p=q});
- if(!bad)noteOpen(fr,s);const d=mat(p,t)-mat(s,t),w=t==='w'?'White':'Black',end=!C.legal(p).length;
+ const bt=!bad&&kind!=='sac'&&addBait(fr,s);if(bt)p=fr[1].s;if(!bad)noteOpen(fr,s);const d=mat(p,t)-mat(s,t),w=t==='w'?'White':'Black',end=!C.legal(p).length;
  if(!end)fr[fr.length-1].text+=d<=-1?bad?` ${w} ends up ${-d} point${d<-1?'s':''} of material down on where this started.`:` ${w} is ${-d} point${d<-1?'s':''} of material down on where this started, but it’s still the better choice.`:d>=1?` ${gained(p,t,d)}.`:kind!=='idea'&&(!bad||vague)?' The difference is in position, not material.':'';
- {const m1=fr[1]?.m,more=bad||kind==='sac'||cut.length!==1||!m1?[]:stopFrames(s,m1);if(more.length){fr[1].text=fr[1].text.replace(' The difference is in position, not material.','');fr.push(...more)}}
+ {const m1=fr[1]?.m,more=bt?baitFrames(s,m1):bad||kind==='sac'||cut.length!==1||!m1?[]:stopFrames(s,m1);if(more.length){fr[1].text=fr[1].text.replace(' The difference is in position, not material.','');fr.push(...more)}}
  walk={fr,at:0,title:bad?`What goes wrong after ${m.san}`:kind==='sac'?`Why ${m.san} works`:`The better plan: ${C.san(s,C.from(s,pv[0]))}`,play:true};if(ex){clearTimeout(pt);prac.shown=true;prac.wait=false;walk.title=`Why ${C.san(s,C.from(s,pv[0]))} is better than ${m.san}`}if(kind==='idea')walk.title=`The idea behind ${m.san}`;fr[0].ev=g.ev[i];if(fr[1]?.m&&C.uci(fr[1].m)===C.uci(m.m))fr[1].ev=g.ev[i+1];side=[];sel=-1;draw();tick();scoreWalk()}
 let timer;function tick(){clearTimeout(timer);if(walk?.play)timer=setTimeout(()=>{if(!walk?.play)return;step(1);tick()},Math.min(9000,1500+walk.fr[walk.at].text.length*32))}
 function step(d){if(!walk)return;const a=walk.at;walk.at=Math.max(0,Math.min(walk.fr.length-1,a+d));slide=Math.abs(walk.at-a)>1?null:walk.at>a?{m:walk.fr[walk.at].m}:walk.at<a?{m:walk.fr[a].m,back:true}:null;if(!slide?.m)slide=null;if(walk.at===walk.fr.length-1)walk.play=false;draw()}
 const endWalk=()=>{walk=null;clearTimeout(timer)};
 // Worth playing out only if there is more to see than the move itself.
-const hasIdea=m=>{const i=g.m.indexOf(m),s=g.s[i];return proof(s,playedLine(i).pv,false).length>1||stopFrames(s,m.m).length>0};
+const hasIdea=m=>{const i=g.m.indexOf(m),s=g.s[i];return proof(s,playedLine(i).pv,false).length>1||stopFrames(s,m.m).length>0||!!baitOf(s,m.m)};
 const walkButtons=m=>{const b=[],w=(k,x)=>b.push(`<button data-w="${k}">${x}</button>`);if(!g.done||m.k==='book'||m.k==='forced'||/#/.test(m.san))return'';
  if(BAD.includes(m.k))w('bad','Show what goes wrong');if(m.k==='brilliant')w('sac','Show why it works');else if(!m.best)w('best','Show the better move');else if(hasIdea(m))w('idea','Show the idea');return b.length?`<div class="row">${b.join('')}</div>`:''};
 const cur=()=>walk?walk.fr[walk.at].s:trn?trn.s:side.length?side[side.length-1].s:g.s[ply];
@@ -1120,8 +1139,8 @@ async function trnWalk(u){const T=trn,P=T.p;if(u&&!T.lines[u]){const l=P.ev.find
  if(top.pv[0]!==first.pv[0]){const d=given(first,top,t0),x=nm(top),y=nm(first);fr[0].text=`${own?`You played ${x}`:`${x} is another option`}${isBook(p,C.from(p,pv[0]))?', a book move':''}. ${d<=1?y==='another move'?'It is about as strong as the engine’s first choice.':`It is about as strong as ${y}, the engine’s first choice.`:d<=6?`The engine likes ${y} slightly more.`:`The engine prefers ${y}, by ${Math.round(d)} points of winning chances.`}`}
  else if(two?.pv.length){const d=given(top,two,t0),x=nm(two);fr[0].text=`${W} to play. ${nm(top)} is the engine’s first choice. ${d<=1?`${Up(x)} is just as strong.`:d<=2?`${Up(x)} is very close behind.`:d<=6?`${Up(x)} is the next best, a little behind.`:`Everything else is clearly worse. The next best, ${x}, gives up ${Math.round(d)} points.`}`}
  let prev=null;const run=proof(p,pv),fin=run.length;run.forEach((u,j)=>{const m=C.from(p,u);if(!m)return;const q=C.make(p,m);fr.push({s:q,m,text:trade(p,q,prev,m)||j===1&&fin>2&&reply(p,q,m,pv[2])||caption(p,m,pv.slice(j+1))});prev={t:m.t,took:p.b[m.t]?.toLowerCase(),n:p.b[m.t]&&prev?.t===m.t?prev.n+1:1};p=q});
- noteOpen(fr,T.p.s);if(C.legal(p).length){const w=mine(top,t0),d=mat(p,t0)-mat(T.p.s,t0);fr[fr.length-1].text+=`${d>=1?` ${gained(p,t0,d)}.`:d<=-1?` ${W} is ${-d} point${d<-1?'s':''} of material down from where this started.`:''} ${w>80?`${W} is winning.`:w>65?`${W} is clearly better.`:w>54?`${W} is a little better.`:w>=46?'The game is about even.':`${W} is still a little worse.`}`}
- if(run.length===1)fr.push(...stopFrames(T.p.s,fr[1].m));
+ const bt=addBait(fr,T.p.s);if(bt)p=fr[1].s;noteOpen(fr,T.p.s);if(C.legal(p).length){const w=mine(top,t0),d=mat(p,t0)-mat(T.p.s,t0);fr[fr.length-1].text+=`${d>=1?` ${gained(p,t0,d)}.`:d<=-1?` ${W} is ${-d} point${d<-1?'s':''} of material down from where this started.`:''} ${w>80?`${W} is winning.`:w>65?`${W} is clearly better.`:w>54?`${W} is a little better.`:w>=46?'The game is about even.':`${W} is still a little worse.`}`}
+ if(bt)fr.push(...baitFrames(T.p.s,fr[1].m));else if(run.length===1)fr.push(...stopFrames(T.p.s,fr[1].m));
  walk={fr,at:0,title:off?`The idea behind ${C.san(T.p.s,fr[1].m)}`:`Why ${C.san(T.p.s,fr[1].m)} works`,play:true};fr[0].ev=T.p.ev;draw();tick();scoreWalk()}
 function trnAct(a){const T=trn;if(a==='quit')return trnEnd();if(a==='more')return dayStart();if(a==='go')return trnNext();if(a==='retry')return T.ask&&trnRetry();if(a==='on')return T.ask&&trnMoveOn();if(a==='ex')return trnWalk();if(a.startsWith('ex:'))return trnWalk(a.slice(3));if(a==='find')return trnFind();if(a==='rest')return trnRest();if(a==='pick'&&T.fix)return openFix();if(a==='pick'){$('ofind').value='';openDlg();$('odlg').showModal();return}
  if(a==='stop')return T.spot&&guessDone();if(a==='show'&&T.guess)return T.open&&guessShow();
@@ -1254,6 +1273,8 @@ function tabNow(){const o=i=>$(i).open;return o('fdlg')||o('cdlg')||o('pdlg')?'f
 function tabAt(e){return innerWidth>640?null:['new','opn','fix'].find(i=>{const r=$(i).getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})}
 function tabs(){const n=tabNow();for(const i of['new','opn','fix'])if(i===n)$(i).setAttribute('aria-current','page');else $(i).removeAttribute('aria-current')}
 {const w=new MutationObserver(tabs);for(const d of document.querySelectorAll('dialog'))w.observe(d,{attributes:true,attributeFilter:['open']})}tabs();
+// On the iPhone's Home Screen, a page shorter than the screen would pull the tab bar up with it.
+if(phone&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches)){const fit=()=>document.documentElement.style.setProperty('--screen',(innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height))+'px');fit();addEventListener('resize',fit)}
 document.addEventListener('dblclick',e=>{if(phone&&e.cancelable)e.preventDefault()});
 const ro=new ResizeObserver(()=>g&&graph());ro.observe($('graph'));
 
@@ -1270,6 +1291,6 @@ function open(d={}){applyLook();let last=d.pgn;try{last??=localStorage.pmGame}ca
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:g?.pgn,ply,flip,depth:$('depth').value,draft:$('pgn').value,dlg:$('dlg').open}));
 if(hot?.ready)hot.ready(open);else open(hot?.data??{});
 if($('web')&&phone&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('home').hidden=false;
-window.PM={phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
+window.PM={payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
 }
 </script></body></html>
