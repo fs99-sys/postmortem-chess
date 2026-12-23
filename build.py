@@ -1,10 +1,12 @@
 """Packs src.html, the Stockfish engine and the data into one file.
 index.html works straight from disk; docs/ is the same app as a website that can be installed and used offline."""
-import base64, gzip, hashlib, json, pathlib, shutil
+import base64, gzip, hashlib, json, pathlib, re, shutil
 d = pathlib.Path(__file__).parent
 js = (d/'engine/stockfish-17-lite-single.js').read_text()
 wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-17-lite-single.wasm').read_bytes(), 9, mtime=0)).decode()
 page = (d/'src.html').read_text()
+ids = re.findall(r'\sid="([\w-]+)"', page)
+assert len(ids) == len(set(ids)), 'an id is used twice: ' + ', '.join({i for i in ids if ids.count(i) > 1})
 assert '</script' not in js.lower() and page.count('<!--ENGINE-->') == 1
 page = page.replace('<!--ENGINE-->', f'<script type="text/plain" id="sfjs">{js}</script>\n<script type="text/plain" id="sfwasm">{wasm}</script>')
 ops = (d/'engine/openings.txt').read_text()  # lichess-org/chess-openings, CC0
