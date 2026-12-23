@@ -354,9 +354,47 @@ const line=(s,pv,n=6)=>{const o=[];for(const u of pv.slice(0,n)){const m=C.from(
 const the=(s,q)=>`the ${NAME[s.b[q].toLowerCase()]} on ${C.name(q)}`;
 const freeWin=(s,m)=>s.b[m.t]?VAL[s.b[m.t].toLowerCase()]-see(C.make(s,m),m.t):0;
 // Valuable things the piece that just moved now attacks at once.
-function forks(s,m){const n=C.make(s,m),f=flipTurn(n),me=VAL[n.b[m.t].toLowerCase()];if(see(n,m.t)>=1)return[];
- return C.legal(f,true).filter(x=>x.f===m.t&&n.b[x.t]&&(n.b[x.t].toLowerCase()==='k'||VAL[n.b[x.t].toLowerCase()]>me||VAL[n.b[x.t].toLowerCase()]>=3&&see(f,x.t)>=2)).filter((x,i,A)=>A.findIndex(y=>y.t===x.t)===i).map(x=>NAME[n.b[x.t].toLowerCase()])}
+const forks=(s,m)=>forkSq(s,m).map(q=>NAME[C.make(s,m).b[q].toLowerCase()]);
+function forkSq(s,m){const n=C.make(s,m),f=flipTurn(n),me=VAL[n.b[m.t].toLowerCase()];if(see(n,m.t)>=1)return[];
+ return C.legal(f,true).filter(x=>x.f===m.t&&n.b[x.t]&&(n.b[x.t].toLowerCase()==='k'||VAL[n.b[x.t].toLowerCase()]>me||VAL[n.b[x.t].toLowerCase()]>=3&&see(f,x.t)>=2)).map(x=>x.t).filter((q,i,A)=>A.indexOf(q)===i)}
 const pair=a=>a.length>1&&(a[0]===a[1]?`two ${a[0]}s`:`the ${a[0]} and ${a[1]}`);
+// Which pieces change hands along pv when `win` comes out ahead in material: {W: pieces won, L: pieces given for them, e: the move after which it is settled, tac: the move that does it}.
+// Equal trades cancel out. Squares are named as they stand after `from` moves. Null when nothing lasting is won or the line stops in the middle of an exchange.
+const lead=(P,e,win)=>mat(P[e],win)-mat(P[0],win);
+// Nothing is left hanging after move e: the engine's next move isn't a capture or, at the end of its line, no capture wins anything and nobody is in check.
+const settled=(P,M,e)=>M[e]?!P[e].b[M[e].t]&&!M[e].p:!C.check(P[e])&&!C.legal(P[e],true).some(x=>see(P[e],x.t)>=1);
+const last=(P,M)=>{for(let e=M.length;e>0;e--)if(settled(P,M,e))return e;return 0};
+function follow(s,pv){const P=[s],M=[];for(const u of pv.slice(0,10)){const m=C.from(P[P.length-1],u);if(!m)break;M.push(m);P.push(C.make(P[P.length-1],m))}return{P,M}}
+const net=(s,pv,win)=>{const{P,M}=follow(s,pv);return lead(P,last(P,M),win)};
+function haul(s,pv,win,from=0){const{P,M}=follow(s,pv),I=s.b.map((p,q)=>p?{p,q}:null),snap=[I.slice()],took=[];if(!M.length)return null;
+ M.forEach((m,j)=>{const a=P[j],w=a.b[m.f],k=w.toLowerCase(),ep=k==='p'&&(m.f&7)!==(m.t&7)&&!a.b[m.t],c=ep?(m.f&56)|(m.t&7):m.t;if(I[c])took.push({x:I[c],j,c});I[c]=null;I[m.t]=I[m.f];I[m.f]=null;
+  if(k==='k'&&Math.abs(m.f-m.t)===2){const f=m.t>m.f?m.f+3:m.f-4;I[(m.f+m.t)/2]=I[f];I[f]=null}if(j+1===from)I.forEach((z,q)=>{if(z)z.q=q});snap.push(I.slice())});
+ const z=last(P,M),D=lead(P,z,win);if(z<=from||D<1)return null;let e=z;for(let j=z;j>from;j--)if(settled(P,M,j)){if(lead(P,j,win)<D)break;if(lead(P,j,win)===D)e=j}
+ if(e-from>6&&D<2)return null; // a pawn that goes four moves later isn't what was wrong with the move
+ if(M.slice(0,e).some((m,j)=>m.p&&P[j].t!==win))return null;if(M.slice(0,e).some((m,j)=>m.p&&P[j].t===win))return{queen:true,D,e,P,M};
+ const v=z=>VAL[z.p.toLowerCase()],mineIs=z=>C.white(z.p)===(win==='w'),W=[],L=[],T=took.filter(z=>z.j<e);for(let i=1;i<T.length;i++)if(T[i-1]&&T[i].c===T[i-1].c&&T[i].j===T[i-1].j+1&&v(T[i].x)===v(T[i-1].x))T[i]=T[i-1]=null; // an even trade on one square
+ for(const z of T)if(z)(mineIs(z.x)?L:W).push(z.x);
+ for(const same of[(a,b)=>a.p.toLowerCase()===b.p.toLowerCase(),(a,b)=>v(a)===v(b)])for(let i=L.length;i--;){const k=W.findIndex(w=>same(w,L[i]));if(k>=0){W.splice(k,1);L.splice(i,1)}}
+ if(!W.length)return null;const o={W,L,D,e,P,M,many:W.length+L.length>4};if(!o.many)for(let j=from;j<e;j++)if(P[j].t===win){const x=trick(P[j],M[j],snap[j+1],W);if(x){o.tac={...x,j};break}}return o}
+// The fork, pin, skewer or uncovered attack a move makes, if it hits one of the pieces that is then won.
+// q lies on the straight line between a and b.
+const between=(q,a,b)=>{const x=i=>i&7,y=i=>i>>3,dx=x(b)-x(a),dy=y(b)-y(a),n=Math.max(Math.abs(dx),Math.abs(dy));if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return false;for(let i=1;i<n;i++)if(q===a+dy/n*8*i+dx/n*i)return true;return false};
+function trick(s,m,at,W){const n=C.make(s,m),hit=q=>W.includes(at[q]),F=forkSq(s,m);if(F.length>1&&F.some(hit)){const fk=pair(forks(s,m));if(fk)return{t:`forks ${fk}`}}
+ const l=lined(n,m.t);if(l&&(hit(l.a)||hit(l.b))&&see(n,m.t)<1)return l.k==='pin'?{t:`pins ${the(n,l.a)} to the ${NAME[n.b[l.b].toLowerCase()]}`,on:hit(l.a)&&at[l.a]}:{t:`attacks ${n.b[l.a].toLowerCase()==='k'?'the king':the(n,l.a)} with ${the(n,l.b)} behind it`,on:hit(l.b)&&at[l.b]};
+ const old=new Set(C.legal(flipTurn(flipTurn(s)),true).map(x=>x.f+','+x.t)),d=C.legal(flipTurn(n),true).find(x=>x.f!==m.t&&between(m.f,x.f,x.t)&&/[bqr]/i.test(n.b[x.f])&&!old.has(x.f+','+x.t)&&hit(x.t));
+ return d?{t:`uncovers an attack from ${the(n,d.f)} on ${the(n,d.t)}`,on:at[d.t]}:null}
+const some=L=>{const c={};for(const z of L)c[z.p.toLowerCase()]=(c[z.p.toLowerCase()]||0)+1;const o=Object.entries(c).sort((a,b)=>VAL[b[0]]-VAL[a[0]]).map(([p,n])=>n>1?`${['two','three','four'][n-2]} ${NAME[p]}s`:`a ${NAME[p]}`);return o.length>1?o.slice(0,-1).join(', ')+' and '+o[o.length-1]:o[0]};
+const those=L=>L.length===1?`the ${NAME[L[0].p.toLowerCase()]} on ${C.name(L[0].q)}`:L.length===2&&!L.every(z=>/p/i.test(z.p))?L.map(z=>`the ${NAME[z.p.toLowerCase()]} on ${C.name(z.q)}`).join(' and '):some(L);
+// How a move loses material, naming what goes and the tactic that takes it.
+function loses(s,m,pv){const h=haul(s,pv,C.opp(s.t),1),n=C.make(s,m),r=pv[1]&&C.from(n,pv[1]);if(!h||!r)return'';const who=s.t==='w'?'White':'Black',op=s.t==='w'?'Black':'White',rs=C.san(n,r),ln=h.e>3&&!h.many?`: ${line(n,pv.slice(1),h.e-1)}`:'';
+ if(h.queen)return`After ${rs}, ${op} gets a new queen${ln}.`;const x=h.tac,it=x&&x.on&&h.W.length===1&&!h.L.length&&h.W[0]===x.on,go=h.many?`${who} loses about ${h.D} points of material`:h.L.length?`${who} gives up ${some(h.W)} for ${some(h.L)}`:`${who} loses ${it?'it':those(h.W)}`;
+ return x?x.j===1?`${rs} ${x.t}, and ${go}${ln}.`:`After ${rs}, ${C.san(h.P[x.j],h.M[x.j])} ${x.t}, and ${go}${ln}.`:`After ${rs}, ${go}${ln}.`}
+// What the best move would have won, or '' when it wins nothing more than the move played.
+function misses(i){const s=g.s[i],a=g.ev[i]?.[0],p=playedLine(i),b=a?.pv[0]&&C.from(s,a.pv[0]);if(!b||!p)return'';const bs=C.san(s,b),mt=(a.mate||0)*(s.t==='w'?1:-1);
+ if(mt>0)return/#/.test(bs)?`It misses ${bs}, checkmate.`:`It misses ${bs}, which forces checkmate.`;const h=haul(s,a.pv,s.t);if(!h||net(s,a.pv,s.t)-net(s,p.pv,s.t)<1)return'';
+ const v=s.b[b.t]&&VAL[s.b[b.t].toLowerCase()];if(v&&freeWin(s,b)===v&&h.D<=v+1&&g.m[i].m.t!==b.t)return`It misses ${bs}, which wins ${the(s,b.t)}.`;
+ const ln=h.e>2&&!h.many?`: ${line(s,a.pv,h.e)}`:'';if(h.queen)return`It misses ${bs}, which gets a new queen${ln}.`;const x=h.tac,it=x&&x.on&&h.W.length===1&&!h.L.length&&h.W[0]===x.on,go=`wins ${h.many?`about ${h.D} points of material`:h.L.length?`${some(h.W)} for ${some(h.L)}`:it?'it':those(h.W)}`;
+ return x?x.j===0?`It misses ${bs}, which ${x.t} and ${go}${ln}.`:`It misses ${bs}. Then ${C.san(h.P[x.j],h.M[x.j])} ${x.t} and ${go}${ln}.`:`It misses ${bs}, which ${go}${ln}.`}
 function problem(i,pv){const m=g.m[i],s=g.s[i],n=g.s[i+1],r=pv[1]&&C.from(n,pv[1]);if(!r)return'';const rs=C.san(n,r),q=r.t;
  if(/#/.test(rs))return`It allows ${rs}, checkmate.`;
  const pm=playedLine(i).mate;if(pm!==undefined&&(pm>0)!==(s.t==='w'))return`${rs} follows, and checkmate can’t be stopped.`;
@@ -365,8 +403,8 @@ function problem(i,pv){const m=g.m[i],s=g.s[i],n=g.s[i+1],r=pv[1]&&C.from(n,pv[1
   if(s.b[q]&&see(flipTurn(s),q)>=1)return`${v[0].toUpperCase()+v.slice(1)} was already under attack and needed attention. ${rs} takes it.`;
   return freeWin(n,r)>=VAL[n.b[q].toLowerCase()]?`It leaves ${v} hanging, and ${rs} just takes it.`:`It leaves ${v} without enough protection, so ${rs} wins material.`}
  const fk=pair(forks(n,r));if(fk)return`It allows ${rs}, forking ${fk}.`;
- let p=n,d=0;const x=mat(s,s.t);for(let j=1;j<Math.min(9,pv.length);j++){const z=C.from(p,pv[j]);if(!z)break;p=C.make(p,z);const y=pv[j+1]&&C.from(p,pv[j+1]);if(!y||!p.b[y.t])d=x-mat(p,s.t)}
- return d>=1?`After ${rs}, ${s.t==='w'?'White':'Black'} loses about ${d} point${d>1?'s':''} of material over the next few moves.`:''}
+ const lo=loses(s,m.m,pv);if(lo)return lo;let p=n,d=0;const x=mat(s,s.t);for(let j=1;j<Math.min(9,pv.length);j++){const z=C.from(p,pv[j]);if(!z)break;p=C.make(p,z);const y=pv[j+1]&&C.from(p,pv[j+1]);if(!y||!p.b[y.t])d=x-mat(p,s.t)}
+ return d>=3?`After ${rs}, ${s.t==='w'?'White':'Black'} loses about ${d} point${d>1?'s':''} of material over the next few moves.`:''}
 // What a move does, as a phrase that can follow its name: ", threatening Bxf3", ", taking the queen on d8 with check". '' when there is nothing to add.
 // `sq` is where a piece was just captured: capturing there is taking back, not winning something.
 function gist(s,m,rest,sq){if(sq===m.t&&s.b[m.t])return`, taking back on ${C.uci(m).slice(2,4)}`;const c=why(s,m,rest);if(!c)return'';const v=s.b[m.t],w=v?freeWin(s,m):0,z=v&&C.from(C.make(s,m),rest[0]||'');
@@ -386,8 +424,9 @@ function explain(i){const m=g.m[i],s=g.s[i],t=s.t,a=g.ev[i][0],p=playedLine(i),b
   if(my(a)>0&&my(p)<=0)o.push(`There was a forced mate in ${my(a)}, starting with ${bs}.`);
   const hurt=my(p)<0?`This allows a forced mate in ${-my(p)}.`:problem(i,p.pv),pm=g.m[i-1]?.m,back=pm&&g.s[i-1].b[pm.t]?pm.t:undefined,ga=!bs?'':bm.t===m.m.t&&s.b[bm.t]&&bm.f!==m.m.f?`, taking with the ${NAME[s.b[bm.f].toLowerCase()]} instead`:gist(s,bm,a.pv.slice(1),back),win=/^, (winning|attacking .* at once)/.test(ga)||my(a)>0;
   if(hurt)o.push(hurt);
-  if(bs&&my(a)<=0)o.push(hurt||!win?`${hurt?'':answer(i,p.pv)+' '}Better was ${bs}${ga}.`.trim():`It misses ${bs}${ga}.`);
-  if(bs)o.push(`Line: ${line(s,a.pv)}.`);
+  const ms=!hurt&&bs&&my(a)<=0?misses(i):'';if(ms)o.push(ms);
+  else if(bs&&my(a)<=0)o.push(hurt||!win?`${hurt?'':answer(i,p.pv)+' '}Better was ${bs}${ga}.`.trim():`It misses ${bs}${ga}.`);
+  if(bs&&!/: \d+/.test(ms))o.push(`Line: ${line(s,a.pv)}.`);
   o.push(m.lop?'The game was already lopsided, but this still made it clearly worse.':`Cost: ${Math.round(m.loss)} points of winning chances.`);
   if(m.loss>=10&&m.spent!==undefined&&m.spent<=3&&m.clk>30)o.push(`Played in ${Math.round(m.spent)} second${Math.round(m.spent)===1?'':'s'} with ${Math.floor(m.clk/60)}:${String(Math.floor(m.clk%60)).padStart(2,'0')} left, so there was time to check.`)}
  else if(m.k==='brilliant'){const[q,n]=m.sound.split(':');o.push(`It lets the ${n} on ${q} be taken. The engine played out the capture, and the sacrifice works.`)}
@@ -841,23 +880,25 @@ let pt;
 const RAY={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};RAY.q=[...RAY.b,...RAY.r];
 // Lines through two enemy pieces from q: the first is worth less (a pin) or more (a skewer) than the one behind it.
 function lined(n,q){const p=n.b[q],R=RAY[p?.toLowerCase()],w=p&&C.white(p),v=x=>x.toLowerCase()==='k'?99:VAL[x.toLowerCase()],me=p&&VAL[p.toLowerCase()];if(!R)return null;
- for(const[dx,dy]of R){let a=null;for(let i=1,x=(q&7)+dx,y=(q>>3)+dy;x>=0&&x<8&&y>=0&&y<8;x+=dx,y+=dy){const c=n.b[y*8+x];if(!c)continue;if(C.white(c)===w)break;if(!a){a=c;continue}
-  if(v(a)>v(c)&&v(a)>me&&v(c)>=3)return'skewer';if(v(c)>v(a)&&v(c)>me&&v(a)>=3)return'pin';break}}return null}
+ for(const[dx,dy]of R){let a=null,at;for(let i=1,x=(q&7)+dx,y=(q>>3)+dy;x>=0&&x<8&&y>=0&&y<8;x+=dx,y+=dy){const c=n.b[y*8+x];if(!c)continue;if(C.white(c)===w)break;if(!a){a=c;at=y*8+x;continue}
+  if(v(a)>v(c)&&v(a)>me&&v(c)>=3)return{k:'skewer',a:at,b:y*8+x};if(v(c)>v(a)&&v(c)>me&&v(a)>=3)return{k:'pin',a:at,b:y*8+x};break}}return null}
 // The tactic the side to move wins with along pv, or null when nothing is won. Material counts only if it lasts to the end of the line.
-function tactic(s,pv,mate){const me=s.t,P=[s],M=[];for(const u of pv.slice(0,10)){const m=C.from(P[P.length-1],u);if(!m)break;M.push(m);P.push(C.make(P[P.length-1],m))}if(!M.length)return null;
+function tactic(s,pv,mate,back){const me=s.t,P=[s],M=[];for(const u of pv.slice(0,10)){const m=C.from(P[P.length-1],u);if(!m)break;M.push(m);P.push(C.make(P[P.length-1],m))}if(!M.length)return null;
  const pc=i=>s.t===P[i].t?P[i].b[M[i].f].toLowerCase():'';if(mate||!C.legal(P[M.length]).length&&C.check(P[M.length]))return{k:'mate',by:pc(0),gain:99};
  // What stands at the end of the line, less what can be taken back there. An unfinished check is followed no further.
  const at=e=>{const x=M[e-1];return mat(P[e],me)-mat(s,me)-(P[e-1].t===me?1:-1)*Math.max(0,P[e-1].b[x.t]?see(P[e],x.t):0)},gain=at(M.length);if(gain<1)return null;
- if(freeWin(s,M[0])>=1)return{k:'hang',by:pc(0),gain};
+ if(freeWin(s,M[0])-(back&&back[0]===M[0].t?back[1]:0)>=1)return{k:'hang',by:pc(0),gain};
  for(const i of[0,2])if(M[i]){const n=P[i+1],m=M[i];if(forks(P[i],m).length>1)return{k:'fork',by:pc(i),gain};
-  const old=new Set(C.legal(flipTurn(flipTurn(P[i])),true).map(x=>x.f+','+x.t)),open=C.legal(flipTurn(n),true).some(x=>x.f!==m.t&&/[bqr]/i.test(n.b[x.f])&&!old.has(x.f+','+x.t)&&(VAL[n.b[x.t].toLowerCase()]>VAL[n.b[x.f].toLowerCase()]||see(flipTurn(n),x.t)>=2));
+  const old=new Set(C.legal(flipTurn(flipTurn(P[i])),true).map(x=>x.f+','+x.t)),open=C.legal(flipTurn(n),true).some(x=>x.f!==m.t&&between(m.f,x.f,x.t)&&/[bqr]/i.test(n.b[x.f])&&!old.has(x.f+','+x.t)&&(VAL[n.b[x.t].toLowerCase()]>VAL[n.b[x.f].toLowerCase()]||see(flipTurn(n),x.t)>=2));
   if(open||C.check(n)&&!strikesKing(n,m.t))return{k:'line',by:pc(i),gain};if(lined(n,m.t))return{k:'line',by:pc(i),gain}}
  return{k:'combo',by:pc(0),gain}}
 const strikesKing=(n,q)=>{const k=n.b.indexOf(n.t==='w'?'K':'k');return C.legal({...flipTurn(n),b:n.b.map((p,i)=>i===k?(n.t==='w'?'Q':'q'):p)},true).some(x=>x.f===q&&x.t===k)};
 const phaseOf=s=>s.b.filter(p=>p&&/[nbrq]/i.test(p)).length<=6?'end':s.n<=10?'open':'mid';
 function sortMistake(i){const s=g.s[i],n=g.s[i+1],a=g.ev[i][0],p=playedLine(i),mt=l=>(l.mate||0)*(s.t==='w'?1:-1),ph=phaseOf(s);
- const M=tactic(s,a.pv,mt(a)>0),A=tactic(n,p.pv.slice(1),mt(p)<0);
- if(A&&(!M||A.gain>M.gain||A.gain===M.gain&&(A.k!=='combo'||M.k==='combo')))return{k:'a-'+A.k,by:A.by,ph,gain:A.gain};if(M)return{k:'m-'+M.k,by:M.by,ph,gain:M.gain};return{k:ph,by:s.b[g.m[i].m.f].toLowerCase(),ph,gain:0}}
+ const mv=g.m[i].m,cap=s.b[mv.t]?VAL[s.b[mv.t].toLowerCase()]:0,nb=net(s,a.pv,s.t),np=net(s,p.pv,s.t),diff=nb-np>=1; // material counts from before the move, and only what the better move would have changed
+ const by=(q,u)=>{const m=u&&C.from(q,u);return m?q.b[m.f].toLowerCase():''};
+ let M=tactic(s,a.pv,mt(a)>0)||{k:'combo',by:by(s,a.pv[0])},A=tactic(n,p.pv.slice(1),mt(p)<0,[mv.t,cap])||{k:'combo',by:by(n,p.pv[1])};if(M&&M.k!=='mate')M=diff&&nb>=1?{...M,gain:nb}:null;if(A&&A.k!=='mate')A=np<=-1&&(A.k==='hang'||diff&&haul(s,p.pv,n.t,1))?{...A,gain:-np}:null;if(M&&M.k!=='mate'&&M.k!=='hang'&&!haul(s,a.pv,s.t))M=null;
+ if(A&&(!M||A.gain>M.gain||A.k==='hang'&&M.k!=='hang'&&M.k!=='mate'||A.gain===M.gain&&(A.k!=='combo'||M.k==='combo')))return{k:'a-'+A.k,by:A.by,ph,gain:A.gain};if(M)return{k:'m-'+M.k,by:M.by,ph,gain:M.gain};return{k:ph,by:s.b[g.m[i].m.f].toLowerCase(),ph,gain:0}}
 // Mistakes from all the reviewed games in the list. Solved ones are remembered and don't come back.
 // Mistakes you have solved, and when. One comes back only if a game played after that has the same type of mistake.
 let fixed={};try{const x=JSON.parse(localStorage.pmFixed||'{}');fixed=Array.isArray(x)?Object.fromEntries(x.map(k=>[k,Date.now()])):x;if(Array.isArray(x))localStorage.pmFixed=JSON.stringify(fixed)}catch{}
@@ -868,11 +909,17 @@ function fromSaved(pgn){const x=parsePGN(pgn),c=saved[hash(x.pgn)],old=g;if(!c)r
 const LAST=50,STD=16,keys=new WeakMap,keyOf=x=>{let k=keys.get(x);if(!k)keys.set(x,k=hash(x.pgn.replace(/\r/g,'').trim()));return k};
 const rapid=()=>games.filter(x=>!unread.has(keyOf(x))).sort((a,b)=>b.end_time-a.end_time),recent=()=>rapid().slice(0,LAST),unread=new Set; // unread: games whose moves could not be read
 let errCache={};
+// What went wrong, for practice: `why` once the position is solved, `hint` before that, which doesn't give the answer away.
+function tell(i,pv){const{k}=sortMistake(i),bad=problem(i,pv),ms=k[1]==='-'&&k[0]==='m'?misses(i):'';const dull=x=>/taking back on|stepping out of check|, trading /.test(x),an=answer(i,pv),soft=an&&!dull(an)?an:`Nothing is lost at once, but it gives up ${Math.round(g.m[i].loss)} points of winning chances.`;return{why:ms||bad||soft,hint:k==='m-mate'?'There was a forced checkmate here.':k[1]==='-'&&k[0]==='m'?'There was a chance to win material here.':bad||soft}}
 function mistakesOf(x,z){const h=keyOf(z),c=x.h.White?.toLowerCase()===me.toLowerCase()?'w':'b',E=[],v=x.h[c==='w'?'Black':'White']||'someone',d=x.h.Date||'',when=/^\d{4}\.\d\d\.\d\d$/.test(d)?new Date(d.replace(/\./g,'-')+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
- return within(x,()=>{x.m.forEach((m,i)=>{if(!BAD.includes(m.k)||m.loss<10||m.lop||x.s[i].t!==c)return;const pv=playedLine(i).pv;E.push({key:h+':'+i,...sortMistake(i),s:x.s[i],prev:i?{s:x.s[i-1],m:x.m[i-1].m}:null,u:C.uci(m.m),re:pv[1],clk:m.clk,san:m.san,loss:m.loss,why:problem(i,pv)||answer(i,pv),spent:m.spent,v,when,d:z.end_time*1000,S:startClock(x.h),o:openOf(c)?.i})});E.T=clockOf(c);return E})}
-function myErrors(){const L=[],last={};let n=0;for(const z of recent()){const h=keyOf(z),c0=saved[h];if(!c0)continue;n++;
+ return within(x,()=>{x.m.forEach((m,i)=>{if(!BAD.includes(m.k)||m.loss<10||m.lop||x.s[i].t!==c)return;const pv=playedLine(i).pv;E.push({key:h+':'+i,...sortMistake(i),s:x.s[i],prev:i?{s:x.s[i-1],m:x.m[i-1].m}:null,u:C.uci(m.m),re:pv[1],clk:m.clk,san:m.san,loss:m.loss,...tell(i,pv),spent:m.spent,v,when,d:z.end_time*1000,S:startClock(x.h),o:openOf(c)?.i})});E.T=clockOf(c);return E})}
+const tally=E=>{const k={};for(const e of E)k[e.k]=(k[e.k]||0)+1;return k};
+function myErrors(){const L=[],last={};let n=0,moved=false;for(const z of recent()){const h=keyOf(z),c0=saved[h];if(!c0)continue;n++;
   if(errCache[h]?.at!==c0.at){let E=[];try{E=mistakesOf(fromSaved(z.pgn),z)}catch{}errCache[h]={at:c0.at,E,T:E.T}}
-  L.push(...errCache[h].E)}
+  L.push(...errCache[h].E);
+  // Counts made by an earlier version may have sorted this game's mistakes differently.
+  const c=progOf().g[h];if(c&&errCache[h].E.length){const k=tally(errCache[h].E);if(JSON.stringify(Object.entries(k).sort())!==JSON.stringify(Object.entries(c.k).sort())){c.k=k;moved=true}}}
+ if(moved)saveProg();
  for(const e of L)last[e.k]=Math.max(last[e.k]||0,e.d);for(const e of L){const at=fixed[e.key];e.back=!!at&&last[e.k]>at;e.fixed=!!at&&!e.back}return{n,L}}
 // ---------- Clock coach
 const median=a=>{const b=a.slice().sort((x,y)=>x-y),n=b.length;return n?n%2?b[n>>1]:(b[n/2-1]+b[n/2])/2:0},mmss=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`,startClock=h=>+(/^(\d+)(?:\+\d+)?$/.exec(h.TimeControl||'')?.[1]||0);
@@ -1116,7 +1163,7 @@ async function threatPrepare(T){if(T.again.length&&T.again[0].due<=T.n+1)return 
   if(e){if(C.check(e.s))continue;const q=await nullLines(e.s,{d:10,k:2,more:0});if(!live(T))return null;if(!q.some(l=>l.pv[0]===e.re))continue; // a quick look first: most mistakes didn't ignore a standing threat
    const[N,ev]=await Promise.all([nullLines(e.s),think(e.s,{t:1,first:1,more:4,k:4})]);if(!live(T))return null;const x=threatOf(e.s,N,ev);
    if(!x||!x.ok.includes(e.re)||e.prev&&e.prev.m.t===C.from(flipTurn(e.s),x.u).f&&e.prev.s.b[e.prev.m.t])continue; // only mistakes that walked past the threat, and not in the middle of a trade
-   T.turn++;findStop(e.s,C.from(e.s,ev[0].pv[0]),{t:1});return{k:'threat',own:e,easy:true,bad:e.u,why:e.why,s:e.s,ev,threat:x,base:e.prev?.s||e.s,path:e.prev?[e.prev.m]:[],name:`Your game against ${e.v}${e.when?`, ${e.when}`:''}`,from:0,l:{mv:[]}}}
+   T.turn++;findStop(e.s,C.from(e.s,ev[0].pv[0]),{t:1});return{k:'threat',own:e,easy:true,bad:e.u,why:e.why,hint:e.hint,s:e.s,ev,threat:x,base:e.prev?.s||e.s,path:e.prev?[e.prev.m]:[],name:`Your game against ${e.v}${e.when?`, ${e.when}`:''}`,from:0,l:{mv:[]}}}
   const L=Object.values(PUZ()).flat().filter(p=>p.th&&!fst.seen.includes(p.i)).sort((a,b)=>Math.abs(a.r-f.lv)-Math.abs(b.r-f.lv)).slice(0,20);if(!L.length){const all=Object.values(PUZ()).flat().filter(p=>p.th).map(p=>p.i);if(!all.length)return null;fst.seen=fst.seen.filter(i=>!all.includes(i));continue}
   const p=rnd(L),{s,base,path}=setup(p);fst.seen.push(p.i);fst.seen=fst.seen.slice(-1500);fsave();const[N,ev]=await Promise.all([nullLines(s),think(s,{t:1,first:1,more:4,k:4})]);if(!live(T))return null;const x=threatOf(s,N,ev);if(!x)continue;
   T.turn++;findStop(s,C.from(s,ev[0].pv[0]),{t:1});const hit=x.ok.includes(p.mv[1]);
@@ -1146,7 +1193,7 @@ async function fixPrepare(T){if(T.fix==='threat')return threatPrepare(T);if(T.ag
 // A mistake of your own as a position to solve, or null when a longer look says it wasn't much of a mistake.
 async function mineOf(T,k,e){const ev=await think(e.s,{t:1,first:1,more:4,k:4});if(!live(T))return null;const y=ev.find(l=>l.pv[0]===e.u)||(await think(e.s,{t:1,first:1,only:e.u,more:4}))[0];if(!live(T))return null;
     if(!ev[0]?.pv.length||!y||given(ev[0],y,e.s.t)<8)return null;
- findStop(e.s,C.from(e.s,ev[0].pv[0]),{t:1});return{k,own:e,easy:true,bad:e.u,why:e.why,s:e.s,ev,base:e.prev?.s||e.s,path:e.prev?[e.prev.m]:[],name:`Your game against ${e.v}${e.when?`, ${e.when}`:''}`,from:0,l:{mv:[]}}}
+ findStop(e.s,C.from(e.s,ev[0].pv[0]),{t:1});return{k,own:e,easy:true,bad:e.u,why:e.why,hint:e.hint,s:e.s,ev,base:e.prev?.s||e.s,path:e.prev?[e.prev.m]:[],name:`Your game against ${e.v}${e.when?`, ${e.when}`:''}`,from:0,l:{mv:[]}}}
 const pkind=k=>k.replace(/^[am]-/,'');
 async function similar(T,k){const f=fof(k),L=PUZ()[pkind(k)].filter(p=>!fst.seen.includes(p.i)).sort((a,b)=>Math.abs(a.r-f.lv)-Math.abs(b.r-f.lv)).slice(0,20);if(!L.length){fst.seen=[];return null}
  const p=rnd(L),{s:s0,base,path}=setup(p),m0=C.from(s0,p.mv[0]);fst.seen.push(p.i);fst.seen=fst.seen.slice(-1500);fsave();if(!m0)return null;const s1=C.make(s0,m0),z={k,sim:true,pr:p.r,from:0,l:{mv:[]},name:'Similar position'};
@@ -1199,7 +1246,7 @@ function trnMove(m){if(trn.guess&&trn.open)return guessMove(m);const T=trn,s=T.s
   if(best||known||tie){if(P.own&&first&&!T.hinted)noteFixed(P.own.key);if(!best)findStop(s,m,{t:1});T.done=true;T.mine=best?null:{...l[0],pv:l[0].pv.length?l[0].pv:[u]};T.lines[u]=T.mine||a;trnGot(u);const more=T.finding;T.finding=false;T.cls=!best&&known?'book':'best';
    T.msg=more?`${san} works too${best?', and it’s the engine’s first choice':known?', and it’s a book move':''}.`:best?`${san} is the best move${known?', and a book move':''}.`:known?`${san} is a book move, so it’s right.${tie?' It’s about as strong as the engine’s first choice.':loss>6?' The engine isn’t a fan of it, though.':''}`:loss<=1?`${san} is right. It’s about as strong as the engine’s first choice.`:`${san} works. It keeps you out of trouble, though the engine slightly prefers another move.`;T.msg+=aside(P);draw();return}
   T.cls=ok?'good':loss>20?'blunder':loss>10?'mistake':'inaccuracy';const r=C.from(n,l[0].pv[1]||'');
-  T.msg=u===P.bad?`${P.own?`That’s the move you played in the game.`:`That’s the move that went wrong in the real game.`} ${P.why||`It gives up ${Math.round(loss)} points of winning chances.`}`:ok?T.finding?`${san} is a ${loss<=2?'great':'good'} move, but it isn’t one of them.`:`${san} is a ${loss<=2?'great':'good'} move and it works, but there’s a better one.`:`${san} is not the best move. It gives up ${Math.round(loss)} points of winning chances. ${r?caption(n,r):''}`;T.ask={m,back};draw()})}
+  T.msg=u===P.bad?`${P.own?`That’s the move you played in the game.`:`That’s the move that went wrong in the real game.`} ${P.hint||P.why||`It gives up ${Math.round(loss)} points of winning chances.`}`:ok?T.finding?`${san} is a ${loss<=2?'great':'good'} move, but it isn’t one of them.`:`${san} is a ${loss<=2?'great':'good'} move and it works, but there’s a better one.`:`${san} is not the best move. It gives up ${Math.round(loss)} points of winning chances. ${r?caption(n,r):''}`;T.ask={m,back};draw()})}
 // What happened in the real game, told once the position is solved.
 const aside=P=>!P?.bad?'':` ${P.own?'You played':'In the real game, someone played'} ${C.san(P.s,C.from(P.s,P.bad))}. ${P.why||''}`;
 function trnRetry(){const T=trn,{m,back}=T.ask;T.ask=null;slide={m,back:true};T.s=T.guess?flipTurn(T.p.s):T.p.s;T.last=back;T.cls=null;T.msg=T.finding||T.guess?'':'Try to find the best move.';T.open=true;draw()}
@@ -1305,7 +1352,7 @@ async function reviewOne(z,id){let x;try{x=parsePGN(z.pgn)}catch{unread.add(keyO
  if(c?.d===STD&&c.r===2)within(x,()=>fill(c));
  else{await Promise.all(x.s.map((s,i)=>search(s,{d:STD,b:id}).then(l=>{x.ev[i]=l.length?l:[{cp:0,pv:[]}];beat()})));if(!on())return false;
   const all=()=>within(x,()=>x.m.forEach((m,i)=>gradeMove(i)));all();await Promise.all(x.m.map((m,i)=>verify(i,x,STD,id,on).then(beat)));if(!on())return false;all();x.done=true;keep(x,STD)}
- const k={};for(const e of mistakesOf(x,z))k[e.k]=(k[e.k]||0)+1;progOf().g[keyOf(z)]={d:z.end_time,k};saveProg();return true}
+ const k=tally(mistakesOf(x,z));progOf().g[keyOf(z)]={d:z.end_time,k};saveProg();return true}
 function stopBatch(why='Stopped. It carries on the next time you open the app.'){batch=null;for(let i=queue.length;i--;)if(queue[i].b)queue.splice(i,1);try{localStorage.removeItem('pmBusy')}catch{}if(why)$('omsg').textContent=why;list();if($('fdlg').open)openFix()}
 // Once a game is no longer among the latest LAST, its review and solved marks go; only its mistake counts stay. Pasted games (p) are kept, up to 20.
 function unload(){takeSaved();const pin=new Set(recent().map(keyOf)),open=hash(g.pgn),old=Object.keys(saved).filter(k=>!pin.has(k)&&!brief.has(k)&&k!==open),pasted=old.filter(k=>saved[k].p).sort((a,b)=>saved[b].at-saved[a].at).slice(0,20);
@@ -1382,6 +1429,6 @@ function open(d={}){applyLook();let last=d.pgn;try{last??=localStorage.pmGame}ca
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:g?.pgn,ply,flip,depth:$('depth').value,draft:$('pgn').value,dlg:$('dlg').open}));
 if(hot?.ready)hot.ready(open);else open(hot?.data??{});
 if($('web')&&phone&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('home').hidden=false;
-window.PM={trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
+window.PM={haul,loses,misses,net,follow,last,trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
 }
 </script></body></html>
