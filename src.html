@@ -487,12 +487,16 @@ async function cloudRun(){const L=link;L.id||=Math.random().toString(36).slice(2
   const put=[],add=(path,content)=>put.push({path,mode:'100644',type:'blob',content}),st=myState(),sx=canon(st),sl=canon(look),sent=[];let rest=0;
   if(!ref||hash(sx)!==L.sx&&(!far||sx!==canon(far)))add('state.json',sx);if(!ref||hash(sl)!==L.sh&&(!farLook||sl!==canon(farLook)))add('style.json',sl);
   for(const k in saved)if(!brief.has(k)&&!aged(k)&&L.rv[k]?.[1]!==saved[k].at){if(sent.length>=BATCH){rest++;continue}add(`reviews/${k}.json`,canon({v:VER,...saved[k]}));sent.push([k,saved[k].at])}
-  if(files)for(const p in files){const k=/^reviews\/(\w+)\.json$/.exec(p)?.[1];if(k&&aged(k))put.push({path:p,mode:'100644',type:'blob',sha:null})}
+  // Reviews of games past the LAST newest go from the repository too. L.rv lists what it holds, whether or not another device changed it since.
+  // One that was dropped is remembered without its sha, so a device that hasn't seen the newest games yet doesn't send it again.
+  const dropped=k=>{if(saved[k]&&L.rv[k])L.rv[k]=[null,L.rv[k][1]];else delete L.rv[k]};if(!ref)L.rv={};else if(files)for(const k in L.rv)if(!files[`reviews/${k}.json`])dropped(k);
+  const drop=ref?(files?Object.keys(files).map(p=>/^reviews\/(\w+)\.json$/.exec(p)?.[1]):Object.keys(L.rv).filter(k=>L.rv[k]?.[0])).filter(k=>k&&aged(k)):[];
+  for(const k of drop)put.push({path:`reviews/${k}.json`,mode:'100644',type:'blob',sha:null});
   const done=()=>{L.sx=hash(sx);L.sh=hash(sl);L.base={form:st.form,open:st.open,fix:st.fix,day:st.day};saveLink();if(fresh||far||farLook)arrived(fresh,hadUser)};
   if(!put.length)return done();
   try{const x=await hub(P+'/git/trees',{...(ref?{base_tree:L.tree}:{}),tree:put}),c=await hub(P+'/git/commits',{message:`Sync from ${phone?'phone':'computer'}`,tree:x.sha,parents:ref?[ref]:[]});
    if(ref)await hub(`${P}/git/refs/heads/${BR}`,{sha:c.sha,force:false},'PATCH');else await hub(P+'/git/refs',{ref:'refs/heads/'+BR,sha:c.sha});
-   const now=await hub(`${P}/git/trees/${x.sha}?recursive=1`),at={};if(gone())return;for(const z of now.tree)at[z.path]=z.sha;for(const[k,a]of sent)L.rv[k]=[at[`reviews/${k}.json`],a];L.head=c.sha;L.tree=x.sha;L.st=at['state.json'];L.sty=at['style.json'];done();if(!rest)return;showSync(`Uploading your reviews, ${rest} to go…`);tries=-1;continue}
+   const now=await hub(`${P}/git/trees/${x.sha}?recursive=1`),at={};if(gone())return;for(const z of now.tree)at[z.path]=z.sha;for(const[k,a]of sent)L.rv[k]=[at[`reviews/${k}.json`],a];for(const k of drop)dropped(k);L.head=c.sha;L.tree=x.sha;L.st=at['state.json'];L.sty=at['style.json'];done();if(!rest)return;showSync(`Uploading your reviews, ${rest} to go…`);tries=-1;continue}
   catch(e){if(gone())return;if(fresh||far||farLook)arrived(fresh,hadUser);if(tries>3||e.code!==422&&e.code!==409)throw e; // another device got there first: take its changes in and try again
    if(e.code===409&&!ref)await hub(P+'/contents/README.md',{message:'Start',content:btoa('Data that Postmortem keeps in step between devices.\n')},'PUT').catch(()=>{});await new Promise(z=>setTimeout(z,300+Math.random()*900))}}}
 // What came in from another device is shown right away.
@@ -1317,7 +1321,7 @@ async function sync(u){const m=$('omsg');m.textContent='Loading your games…';
   else{months=a;nextM=a.length-1;for(let k=0;k<6&&nextM>=0&&n.length<10;k++)n=n.concat(await month(nextM--))}
   games=n;me=u;fetched=Date.now();try{localStorage.pmUser=u}catch{}m.textContent=n.length?'Tap a game to review it. New games appear when you come back to this page.':'No rapid games found in the last few months.'}
  catch(e){m.textContent=e.message==='404'?`Chess.com has no player called “${u}”. Check the spelling.`:'Could not reach Chess.com. Check your connection and try again, or paste a PGN.'}
- if(g?.sample&&!ply&&!side.length&&!trn&&!prac&&games.length&&!document.querySelector('dialog[open]')){const x=games.find(z=>saved[keyOf(z)]);if(x)openGame(x)}
+ if(g?.sample&&!ply&&!side.length&&!trn&&!prac&&games.length&&!document.querySelector('dialog[open]')){const x=games.find(z=>saved[keyOf(z)]?.d>=+$('depth').value);if(x)openGame(x)}
  list();if(link)await Promise.race([cloud(),new Promise(z=>setTimeout(z,25000))]);if(me===u&&progOf().on&&!batch&&fetched)reviewRecent(true)}
 $('online').hidden=window.top!==window;
 $('link').onsubmit=e=>{e.preventDefault();const u=$('user').value.trim().replace(/^@/,'');if(u)sync(u)};
