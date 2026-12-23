@@ -1,5 +1,5 @@
 // Keeps the whole app on the device. A new version downloads in the background and is used the next time the app opens.
-const NAME = 'postmortem-34aecf948d25', FILES = ["./", "manifest.webmanifest", "schibsted-grotesk.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
+const NAME = 'postmortem-0b10b034d7d4', FILES = ["./", "manifest.webmanifest", "schibsted-grotesk.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promise.all(K.filter(k => k.startsWith('postmortem-') && k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
