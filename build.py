@@ -1,0 +1,42 @@
+"""Packs src.html, the Stockfish engine and the data into one file.
+index.html works straight from disk; docs/ is the same app as a website that can be installed and used offline."""
+import base64, gzip, hashlib, json, pathlib, shutil
+d = pathlib.Path(__file__).parent
+js = (d/'engine/stockfish-17-lite-single.js').read_text()
+wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-17-lite-single.wasm').read_bytes(), 9, mtime=0)).decode()
+page = (d/'src.html').read_text()
+assert '</script' not in js.lower() and page.count('<!--ENGINE-->') == 1
+page = page.replace('<!--ENGINE-->', f'<script type="text/plain" id="sfjs">{js}</script>\n<script type="text/plain" id="sfwasm">{wasm}</script>')
+ops = (d/'engine/openings.txt').read_text()  # lichess-org/chess-openings, CC0
+assert page.count('<!--OPENINGS-->') == 1
+page = page.replace('<!--OPENINGS-->', f'<script type="text/plain" id="ops">{ops}</script>')
+puz = (d/'engine/puzzles.txt')  # database.lichess.org puzzles, CC0
+assert page.count('<!--PUZZLES-->') == 1
+page = page.replace('<!--PUZZLES-->', f'<script type="text/plain" id="puz">{puz.read_text() if puz.exists() else ""}</script>')
+ppl = (d/'engine/players.txt')  # what players do, from database.lichess.org games, CC0
+assert page.count('<!--PLAYERS-->') == 1
+page = page.replace('<!--PLAYERS-->', f'<script type="text/plain" id="ply">{ppl.read_text() if ppl.exists() else ""}</script>')
+pos = (d/'engine/bookpos.txt').read_text()  # hashes of every position in openings.txt
+assert page.count('<!--BOOKPOS-->') == 1 and len(pos.split('\n')[1].split()) == len(ops.split('\n'))
+page = page.replace('<!--BOOKPOS-->', f'<script type="text/plain" id="bpos">{pos}</script>')
+assert page.count('<!--WEB-->') == 1
+(d/'index.html').write_text(page.replace('<!--WEB-->\n', ''))
+print('index.html', round(len(page)/1e6, 1), 'MB')
+
+# The website: its own font copy, an app icon, and a service worker that keeps everything for offline use.
+web, docs = d/'web', d/'docs'
+docs.mkdir(exist_ok=True)
+shutil.copy(web/'OFL.txt', docs/'OFL.txt')
+files = ['schibsted-grotesk.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png']
+for f in files: shutil.copy(web/f, docs/f)
+font = [l for l in page.split('\n') if 'fonts.googleapis.com' in l]
+assert len(font) == 1
+site = page.replace(font[0], '<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(schibsted-grotesk.woff2) format("woff2")}</style>')
+site = site.replace('<!--WEB-->', (web/'head.html').read_text().strip())
+(docs/'index.html').write_text(site)
+(docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#17121f', 'theme_color': '#4b3570',
+  'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
+(docs/'.nojekyll').write_text('')
+mark = hashlib.sha256(b''.join((docs/f).read_bytes() for f in ['index.html', 'manifest.webmanifest', *files])).hexdigest()[:12]
+(docs/'sw.js').write_text((web/'sw.js').read_text().replace('VERSION', mark).replace("'FILES'", json.dumps(['./', 'manifest.webmanifest', *files])))
+print('docs/', mark)
