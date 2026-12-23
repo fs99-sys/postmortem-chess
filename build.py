@@ -1,10 +1,14 @@
 """Packs src.html, the Stockfish engine and the data into one file.
 index.html works straight from disk; docs/ is the same app as a website that can be installed and used offline."""
-import base64, gzip, hashlib, json, pathlib, re, shutil
+import base64, gzip, hashlib, json, pathlib, re, shutil, subprocess
 d = pathlib.Path(__file__).parent
 js = (d/'engine/stockfish-17-lite-single.js').read_text()
 wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-17-lite-single.wasm').read_bytes(), 9, mtime=0)).decode()
 page = (d/'src.html').read_text()
+# The number at the bottom of Settings: how many updates were published, counting the one being built.
+num = int(subprocess.check_output(['git', '-C', str(d), 'rev-list', '--count', 'HEAD'])) + 1
+assert page.count('<!--VERSION-->') == 1
+page = page.replace('<!--VERSION-->', str(num))
 ids = re.findall(r'\sid="([\w-]+)"', page)
 assert len(ids) == len(set(ids)), 'an id is used twice: ' + ', '.join({i for i in ids if ids.count(i) > 1})
 fns = re.findall(r'^(?:async )?function ([\w$]+)\(', page, re.M)
@@ -43,4 +47,4 @@ site = site.replace('<!--WEB-->', (web/'head.html').read_text().strip())
 (docs/'.nojekyll').write_text('')
 mark = hashlib.sha256(b''.join((docs/f).read_bytes() for f in ['index.html', 'manifest.webmanifest', *files])).hexdigest()[:12]
 (docs/'sw.js').write_text((web/'sw.js').read_text().replace('VERSION', mark).replace("'FILES'", json.dumps(['./', 'manifest.webmanifest', *files])))
-print('docs/', mark)
+print('docs/', mark, f'v0.{num}')
