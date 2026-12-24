@@ -2,8 +2,8 @@
 index.html works straight from disk; docs/ is the same app as a website that can be installed and used offline."""
 import base64, gzip, hashlib, json, pathlib, re, shutil, subprocess
 d = pathlib.Path(__file__).parent
-js = (d/'engine/stockfish-17-lite-single.js').read_text()
-wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-17-lite-single.wasm').read_bytes(), 9, mtime=0)).decode()
+js = (d/'engine/stockfish-19-lite-single.js').read_text()
+wasm = base64.b64encode(gzip.compress((d/'engine/stockfish-19-lite-single.wasm').read_bytes(), 9, mtime=0)).decode()
 page = (d/'src.html').read_text()
 # The number at the bottom of Settings: how many updates were published, counting the one being built.
 num = int(subprocess.check_output(['git', '-C', str(d), 'rev-list', '--count', 'HEAD'])) + 1

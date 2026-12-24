@@ -22,7 +22,7 @@ Settings has **Sync my devices**. It stores your data on a `postmortem-sync` bra
 
 | Part | Source | License |
 |---|---|---|
-| Stockfish 17 lite (WebAssembly) | [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), from [Stockfish](https://github.com/official-stockfish/Stockfish) | GPL-3.0 |
+| Stockfish 19 lite (WebAssembly) | [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), from [Stockfish](https://github.com/official-stockfish/Stockfish) | GPL-3.0 |
 | Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 |
 | Puzzles and what players play | [database.lichess.org](https://database.lichess.org/) | CC0 |
 | Schibsted Grotesk font | [Google Fonts](https://fonts.google.com/specimen/Schibsted+Grotesk) | OFL 1.1 |
