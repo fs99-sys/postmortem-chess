@@ -167,7 +167,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <label class="file">Use my own piece images<input type="file" id="own" multiple accept="image/png,image/svg+xml,image/webp,image/jpeg"></label>
 <p id="ownmsg" style="margin:6px 0 16px;color:var(--soft);font-size:14px">Pick 12 images named wp, wn, wb, wr, wq, wk and bp, bn, bb, br, bq, bk. They stay in this browser.</p>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="auto">Play explanations on the board automatically when I reach a mistake</label>
-<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="humb">Keep reviewing when I switch tabs</label><p class="hint" style="margin:4px 0 16px">On a computer only. Browsers slow down tabs you can’t see unless they play sound, so Postmortem plays one far too quiet to hear while it reviews. Your browser may show a small speaker on the tab. <span id="humt"></span></p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="deepb">Redo my games on Deep in the background</label><p class="hint" style="margin:4px 0 16px">More accurate on close calls. Starts once your games are reviewed on Standard, and takes about 5 or 6 minutes a game with Postmortem open. It runs on a computer only, and syncing brings the results to your phone.</p>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="humb">Keep reviewing when I switch tabs</label><p class="hint" style="margin:4px 0 16px">On a computer only. Browsers slow down tabs you can’t see unless they play sound, so Postmortem plays one far too quiet to hear while it reviews. It can only start after you’ve clicked somewhere on this page once, unless you allow sound for it: in Safari’s own settings, choose Websites, then Auto-Play, and set this site to Allow All Auto-Play. <span id="humt"></span></p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="deepb">Redo my games on Deep in the background</label><p class="hint" style="margin:4px 0 16px">More accurate on close calls. Starts once your games are reviewed on Standard, and takes about 5 or 6 minutes a game with Postmortem open. It runs on a computer only, and syncing brings the results to your phone.</p>
 <h2>Grade colors and icons</h2>
 <div class="size"><div id="bprev" aria-hidden="true"></div><label for="bsize"><span>Icon size on the board: <output id="bval"></output></span><input type="range" id="bsize" min="18" max="60" step="2"></label></div>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="names">Show the grade’s name on the board</label><div class="set" id="gc"></div>
@@ -261,10 +261,15 @@ const phone=matchMedia('(pointer:coarse)').matches;
 let awake=null;async function stayAwake(){const on=phone&&!document.hidden&&(batch||g&&!g.done);if(on&&!awake&&navigator.wakeLock){awake=true;try{awake=await navigator.wakeLock.request('screen');awake.addEventListener('release',()=>awake=null)}catch{awake=null}}else if(!on&&awake?.release)awake.release()}
 if(phone)setInterval(stayAwake,3000);
 // On a computer, browsers slow a hidden tab almost to a stop unless it plays sound. While games are being reviewed this plays a tone far too quiet to hear.
-// Sound may only start after a click or a key, and has to be on before the tab is hidden.
+// Sound may only start after a click or a key, unless the browser is set to allow it, and has to be on before the tab is hidden. So the first click anywhere
+// readies it, even before a review starts, and each review also tries once without one.
 let hum=null,humBeat=0,humNap=0,humHid=0;const humming=()=>hum?.c.state==='running'&&hum.g.gain.value>0,wantHum=()=>!phone&&look.hum&&!!(batch||g&&!g.done&&!g.sample);
-function keepGoing(e){if(phone)return;if(!hum){if(!e||!wantHum())return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const c=new A(),o=c.createOscillator(),v=c.createGain();o.frequency.value=40;v.gain.value=0;o.connect(v).connect(c.destination);o.start();hum={c,g:v}}catch{return}}
- const on=wantHum();hum.g.gain.value=on?.001:0;if(on&&hum.c.state!=='running')hum.c.resume().catch(()=>{});else if(!on&&hum.c.state==='running')hum.c.suspend().catch(()=>{})}
+let humOK=false;
+function keepGoing(e){if(phone)return;const on=wantHum();if(!hum){if(!look.hum||!e&&!on)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const c=new A(),o=c.createOscillator(),v=c.createGain();o.frequency.value=40;v.gain.value=0;o.connect(v).connect(c.destination);o.start();hum={c,g:v,b:null};c.onstatechange=()=>{if(c.state==='running')humOK=true;tellBatch()}}catch{return}}
+ hum.g.gain.value=on?.001:0;const up=hum.c.state==='running',first=hum.b!==batch;hum.b=batch;
+ if(!up&&(e&&(on||!humOK)||on&&(humOK||first)))hum.c.resume().then(()=>{if(!wantHum())hum.c.suspend().catch(()=>{})}).catch(()=>{});else if(up&&!on)hum.c.suspend().catch(()=>{})}
+// What the background work is doing, shown under the player's name. Other messages there give way to it.
+const tellBatch=()=>{if(batch?.say)$('omsg').textContent=batch.say()},stayHint=()=>phone?'Keep this page open.':!look.hum||humming()?'You can switch tabs, but keep this page open.':'Click anywhere on this page once before you switch tabs, or your browser will slow it down.';
 if(!phone){for(const e of['pointerdown','keydown'])addEventListener(e,()=>setTimeout(()=>keepGoing()),true);for(const e of['click','keydown'])addEventListener(e,()=>keepGoing(true),true);setInterval(()=>{keepGoing();
  // How long the page was really stopped while it was hidden, to tell whether this works in your browser.
  const n=Date.now();if(document.hidden&&batch){if(humBeat)humNap=Math.max(humNap,n-humBeat);humHid=humHid||n;humBeat=n}else humBeat=0},4000);
@@ -1450,7 +1455,7 @@ async function sync(u){const m=$('omsg');m.textContent='Loading your games…';
   games=n;me=u;fetched=Date.now();try{localStorage.pmUser=u}catch{}m.textContent=n.length?`Tap a game to review it. Checked at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Chess.com can take a few minutes to list a game you just finished.`:'No rapid games found in the last few months.'}
  catch(e){m.textContent=e.message==='404'?`Chess.com has no player called “${u}”. Check the spelling.`:'Could not reach Chess.com. Check your connection and try again, or paste a PGN.'}
  if(g?.sample&&!ply&&!side.length&&!trn&&!prac&&games.length&&!document.querySelector('dialog[open]')){const x=games.find(z=>saved[keyOf(z)]?.d>=+$('depth').value);if(x)openGame(x)}
- list();checkBans();setTimeout(scanOdd,1500);if(link)await Promise.race([cloud(),new Promise(z=>setTimeout(z,25000))]);if(me===u&&progOf().on&&!batch&&fetched)reviewRecent(true)}
+ list();tellBatch();checkBans();setTimeout(scanOdd,1500);if(link)await Promise.race([cloud(),new Promise(z=>setTimeout(z,25000))]);if(me===u&&progOf().on&&!batch&&fetched)reviewRecent(true)}
 $('online').hidden=window.top!==window;
 $('link').onsubmit=e=>{e.preventDefault();const u=$('user').value.trim().replace(/^@/,'');if(u)sync(u)};
 $('mist').onclick=e=>{const o=e.target.dataset.o;if(o==='day')dayStart();else if(o)openFix()};
@@ -1464,6 +1469,8 @@ function openGame(x){
  try{parsePGN(x.pgn);start(x.pgn);flip=x.black.username.toLowerCase()===me.toLowerCase();draw();list();scrollTo({top:0})}catch(q){$('omsg').textContent=q.message}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&Date.now()-fetched>300000)sync(me);else if(link&&(document.hidden?stimer:Date.now()-(link.at||0)>30000))cloud()});
 setInterval(()=>{if(link&&!document.hidden)cloud()},180000);
+// If work is left and nothing is doing it, for example because another tab was closed halfway, it is picked up again.
+setInterval(()=>{if(me&&!batch&&!paused&&fetched&&Date.now()-fetched>30000&&progOf().on&&/^Stockfish/.test(engine)&&!elsewhere()&&(todo().length||deepLeft().length))reviewRecent(true)},20000);
 // Left open, it keeps looking for new games every five minutes.
 setInterval(()=>{if(!document.hidden&&me&&!batch&&Date.now()-fetched>295000)sync(me)},60000);
 $('ckey').oninput=()=>{$('crep').hidden=true};$('cgo').onclick=$('crep').onchange=async()=>{const b=$('cgo');b.disabled=true;$('cst').textContent='Connecting…';try{const x=await connect($('ckey').value,$('crep').hidden?'':$('crep').value);x?$('cst').textContent=x:showSync()}catch(e){$('cst').textContent=e.message}b.disabled=false};
@@ -1493,8 +1500,9 @@ function stopBatch(why='Stopped. It carries on the next time you open the app.')
 function unload(){takeSaved();const pin=new Set(recent().map(keyOf)),open=hash(g.pgn),old=Object.keys(saved).filter(k=>!pin.has(k)&&!brief.has(k)&&k!==open),pasted=old.filter(k=>saved[k].p).sort((a,b)=>saved[b].at-saved[a].at).slice(0,20);
  for(const k of old)if(!pasted.includes(k)){delete saved[k];delete errCache[k]}for(const k in fixed)if(!saved[k.split(':')[0]])delete fixed[k];
  if(!pin.has(open)&&saved[open]&&!saved[open].p)brief.add(open);try{localStorage.pmReviews=forDisk();localStorage.pmFixed=JSON.stringify(fixed)}catch{}}
+const deepLeft=()=>look.deep&&!phone?recent().filter(z=>saved[keyOf(z)]?.d<DEEP&&!unread.has(keyOf(z))):[];
 let paused=false;
-async function reviewRecent(auto){const m=$('omsg'),say=x=>{if(batch===id||!batch)m.textContent=x};if(batch){paused=true;return stopBatch()}if(auto&&paused||!me)return;paused=false;
+async function reviewRecent(auto){const m=$('omsg'),say=x=>{if(batch===id){id.say=x;keepGoing();tellBatch()}};if(batch){paused=true;return stopBatch()}if(auto&&paused||!me)return;paused=false;
  const id=batch={at:1,goal:0},P=progOf();if(!auto){P.on=true;saveProg()}
  await up.catch(()=>{});if(batch!==id)return;
  if(!/^Stockfish/.test(engine))return stopBatch(auto?m.textContent:'Stockfish could not start in this browser, so your games can’t be reviewed in the background.');
@@ -1502,12 +1510,12 @@ async function reviewRecent(auto){const m=$('omsg'),say=x=>{if(batch===id||!batc
  let full=true;try{for(let k=0;k<12&&nextM>=0&&(rapid().length<LAST||P.from&&games.length&&Math.min(...games.map(x=>x.end_time))>P.from);k++){const x=await month(nextM);if(batch!==id)return;games=games.concat(x);nextM--}}catch{full=false}
  const R=recent();if(!P.from&&R.length){P.from=R[R.length-1].end_time;saveProg()}
  let done=0,T=0,why='';for(let L;batch===id&&(L=todo()).length;){id.at=done+1;id.goal=done+L.length;const min=Math.round((T?T/done:pace[STD]?pace[STD]*75000:0)*L.length/60000);
-  say(`Reviewing game ${id.at} of ${id.goal} in the background${min>1?`, about ${min} minutes left`:''}. You can keep using the app${phone||!look.hum||humming()?' or switch tabs, but keep this page open.':'. Click anywhere here once before you switch tabs, so your browser doesn’t slow it down.'}`);list();if($('fdlg').open)openFix();
+  say(()=>`Reviewing game ${id.at} of ${id.goal} in the background${min>1?`, about ${min} minutes left`:''}. You can keep using the app. ${stayHint()}`);list();if($('fdlg').open)openFix();
   const t0=Date.now();if(!await reviewOne(L[link&&phone?L.length-1:0],id)||batch!==id)return;done++;T+=Date.now()-t0}
  if(batch!==id)return;if(full&&R.length)unload();
- const redo=()=>look.deep&&!phone?recent().filter(z=>saved[keyOf(z)]?.d<DEEP&&!unread.has(keyOf(z))):[];let was=0;T=0;
+ const redo=deepLeft;let was=0;T=0;
  for(let N,L;batch===id&&(N=todo(),L=redo(),N.length||L.length);){const z=N[0]||L[0],D=N.length?STD:DEEP,t0=Date.now();id.deep=!N.length;id.at=was+1;id.goal=was+L.length+N.length;const min=Math.round((T&&was?T/was:pace[DEEP]?pace[DEEP]*75000:330000)*L.length/60000);
-  say(N.length?'Reviewing a new game in the background.':`Redoing game ${id.at} of ${id.goal} on Deep in the background, about ${min>90?`${Math.round(min/60)} hours`:`${Math.max(1,min)} minutes`} left. Your Standard reviews are ready to use meanwhile.`);list();if($('fdlg').open)openFix();
+  say(()=>`${N.length?'Reviewing a new game in the background.':`Redoing game ${id.at} of ${id.goal} on Deep in the background, about ${min>90?`${Math.round(min/60)} hours`:`${Math.max(1,min)} minutes`} left.`} ${stayHint()}`);list();if($('fdlg').open)openFix();
   if(!await reviewOne(z,id,D)||batch!==id)return;if(D===DEEP){was++;T+=Date.now()-t0}else done++}
  if(batch!==id)return;if(was)return stopBatch(`Finished. ${was} game${was===1?'':'s'} redone on Deep.`);stopBatch(done?`Finished. ${done} rapid game${done===1?'':'s'} reviewed.`:R.length?`Your last ${R.length} rapid games are reviewed.`:'No rapid games on this account yet.')}
 // ---------- Progress over time: mistakes per game, averaged over groups of games so one bad day doesn't swamp the line.
