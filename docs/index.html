@@ -41,7 +41,8 @@ main{max-width:1240px;margin:auto;padding:18px max(16px,3vw) 40px;display:grid;g
 #bar b{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:13px;line-height:1;color:#21182d}#bar b.k{bottom:auto;top:4px;color:#fff}#bar.flip b{bottom:auto;top:4px}#bar.flip b.k{top:auto;bottom:4px}
 #bar.flip i{bottom:auto;top:0}
 #wrap{position:relative;aspect-ratio:1}
-#board{overflow:hidden;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);height:100%;border-radius:6px;overflow:hidden;user-select:none}
+#board{overflow:hidden;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);height:100%;border-radius:6px;overflow:hidden}
+#play,#play *,.name,#nav,#nav *,header,header *,#ppv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#board img,#board svg{-webkit-user-drag:none}
 #board button{all:unset;position:relative;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
 #board .l{background:var(--sql);color:var(--sqd)}#board .d{background:var(--sqd);color:var(--sql)}
 #board img{position:absolute;inset:3%;width:94%;height:94%;object-fit:contain;pointer-events:none}
@@ -185,7 +186,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Postmortem as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
 <div id="offs" hidden><h2>Explanations marked as off</h2><p id="offn" class="hint" style="margin:0 0 10px"></p><div class="row" style="margin-bottom:16px"><button id="offc">Clear the list</button></div></div>
-<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.23</p></dialog>
+<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.24</p></dialog>
 <script type="text/plain" id="sfjs">/*!
  * Stockfish.js 19 (c) 2026, Chess.com, LLC
  * https://github.com/nmrugg/stockfish.js
@@ -67493,6 +67494,7 @@ function guards(s,n,m,q){if(C.check(n))return false;const b=n.b.slice();b[q]=C.w
 //  stop    the opponent's best move, had the mover passed, can now simply be taken on arrival
 //  refute  that same move now fails for another reason: it turns out worse for them than doing nothing at all
 //  dodge   a strong move of theirs that attacks something, and that can no longer be played at all
+//  plan    where the moved piece goes next, or the piece it sets free, whatever the opponent answers
 //  threat  if the opponent did nothing, the mover would have something big next
 // v.say is the phrase used in the caption; stopFrames plays out the proof.
 const stops=new Map,stopKey=(s,m)=>C.fen(s)+C.uci(m),stopOf=(s,m)=>stops.get(stopKey(s,m))?.v||null;
@@ -67522,7 +67524,27 @@ function findStop(s,m,o={}){const k=stopKey(s,m),e=stops.get(k);if(e)return e.p;
    // To show it, a real move of theirs that overlooks it: the best one the engine still answers with that very move.
    const cu=C.uci(c),q=(await think(n,{...opt,k:14})).find(l=>l.pv[1]===cu&&given(A[0],l,n.t)>=6);
    z.v={kind:'threat',c,gain,vague:!nn.b[c.t]&&!/[+#]/.test(C.san(nn,c))&&!hits(C.make(nn,c),c.t),ex:q?{u:C.from(n,q.pv[0]),q,cost:given(A[0],q,n.t)}:null,say:mz===1?', threatening checkmate':`, threatening ${C.san(nn,c)}`}}}
+ if(!z.v)z.v=planOf(s,m,n,A,Z);
  return z.v})().catch(()=>null)}
+function planOf(s,m,n,A,Z){const me=s.t,l=s.b[m.f].toLowerCase(),own=c=>c&&C.white(c)===(me==='w');if(!/[nbrq]/.test(l))return null;
+ // follow one piece through a line: the squares it goes to in the mover's next few moves
+ const path=(p,pv,at)=>{const o=[];for(const u of pv.slice(0,7)){const x=C.from(p,u);if(!x)break;const mv=p.t===me&&x.f===at;p=C.make(p,x);if(mv){if(p.b[x.t]===null)break;at=x.t;o.push({at,p,took:!!x.cap})}else if(x.t===at)break}return o};
+ const put=(at,to)=>{const b=n.b.slice();b[to]=b[at];b[at]=null;return{...n,b,t:me}},seen=(x,q)=>C.legal(x,true).filter(z=>z.t===q).map(z=>z.f);
+ // what the piece attacks from its new square: something loose or worth more, or a target another piece is already lined up against
+ const aim=(at,to,was)=>{if(n.b[to])return'';const H=put(at,to);if(see({...H,t:C.opp(me)},to)>=1)return'';const v=VAL[H.b[to].toLowerCase()];
+  for(const q of [...H.b.keys()].filter(q=>H.b[q]&&!own(H.b[q])&&H.b[q].toLowerCase()!=='k'&&strikes({...H,t:C.opp(me)},to,q)&&!was.some(w=>strikes(w.p,w.at,q))&&(VAL[H.b[q].toLowerCase()]>v||see(H,q)>=1)).sort((a,b)=>VAL[H.b[b].toLowerCase()]-VAL[H.b[a].toLowerCase()])){
+   const o=seen(H,q).filter(x=>x!==to)[0];return o===undefined||H.b[o].toLowerCase()==='p'?`attack${at===m.t?'s':''} ${the(H,q)}`:`join${at===m.t?'s':''} ${the(H,o)} in attacking ${the(H,q)}`}return''};
+ const L=A.filter(x=>x.pv.length>1),nn=flipTurn(n);if(L.length<2)return null;
+ const home=me==='w'?7:0,late_=!((l==='n'||l==='b')&&m.f>>3===home),count=new Map;
+ if(late_)for(const x of L)for(const y of new Set(path(n,x.pv,m.t).map(y=>y.at)))count.set(y,(count.get(y)||0)+1);
+ for(const[to,k]of[...count].sort((a,b)=>b[1]-a[1])){if(k<2||to===m.f)break;const w=aim(m.t,to,[{p:{...s,t:C.opp(me)},at:m.f},{p:n,at:m.t}]);if(w)return{kind:'plan',to,say:`, heading for ${C.name(to)}, where it ${w}`}}
+ // taking over a guard duty, so that the piece that had it can go somewhere
+ const f=flipTurn(s);for(const q of n.b.keys()){if(q===m.t||!own(n.b[q])||n.b[q].toLowerCase()==='k'||!strikes({...n,b:n.b.map((c,i)=>i===q?(me==='w'?'n':'N'):c)},m.t,q))continue;
+  for(const g of n.b.keys()){if(g===q||g===m.t||!own(n.b[g])||!/[nbrq]/i.test(n.b[g]))continue;const no=p=>{const b=p.b.slice();b[g]=null;return{...p,b,t:C.opp(me)}};if(see(f,q)>=1||see(no(s),q)<1||see(no(n),q)>=1)continue;
+   const T=[[nn,Z[0]?.pv||[]],...L.map(x=>[n,x.pv])].map(([p,pv])=>path(p,pv,g)).filter(o=>o.length);if(T.length<2)continue;
+   for(const o of T)for(const y of o){if(T.filter(x=>x.some(z=>z.at===y.at)).length<2)continue;const w=aim(g,y.at,[{p:n,at:g}]);if(w)return{kind:'plan',say:`, taking over the protection of ${the(n,q)}, so the ${NAME[n.b[g].toLowerCase()]} on ${C.name(g)} can go to ${C.name(y.at)} and ${w}`}}
+   return{kind:'plan',say:`, taking over the protection of ${the(n,q)}, so the ${NAME[n.b[g].toLowerCase()]} on ${C.name(g)} is free to move`}}}
+ return null}
 function dodge(s,m,n,f,P,top){for(const l of P){if(!l.pv.length||given(P[0],l,f.t)>8)break;const a=C.from(f,l.pv[0]);if(!a||a.p||C.from(n,l.pv[0])||/^O/.test(C.san(f,a))||mine(l,f.t)-mine(top,f.t)<8)continue;
   const F=C.make(f,a),won=f.b[a.t]?VAL[f.b[a.t].toLowerCase()]:0,v=VAL[F.b[a.t].toLowerCase()];if(C.check(F)||won>1||see(F,a.t)>won)continue;
   const T=[...new Set(C.legal(flipTurn(F),true).filter(x=>x.f===a.t&&F.b[x.t]&&F.b[x.t].toLowerCase()!=='k'&&VAL[F.b[x.t].toLowerCase()]>=3&&(VAL[F.b[x.t].toLowerCase()]>v||see(flipTurn(F),x.t)>=1)).map(x=>x.t))].sort((x,y)=>VAL[F.b[y].toLowerCase()]-VAL[F.b[x].toLowerCase()]);if(T.length<(see(F,a.t)>=1?2:1))continue; // one attacked piece means little if the attacker can just be taken
@@ -67530,7 +67552,7 @@ function dodge(s,m,n,f,P,top){for(const l of P){if(!l.pv.length||given(P[0],l,f.
   return{kind:'dodge',u:a,say:`, ${a.t===m.f?'getting away from':'stopping'} ${C.san(f,a)}, which would attack ${the(F,T[0])}${T[1]!==undefined?` and ${the(F,T[1])}`:''}${open?` and open the center while ${w?'White':'Black'}’s king is still in it`:''}`}}return null}
 const saysStop=(s,m)=>{const v=stopOf(s,m);return v&&caption(s,m,['-']).includes(v.say)?v:null};
 // The proof on the board: the prevented move played anyway and its answer, or a move that overlooks the threat. The sides always take turns.
-function stopFrames(s,m){const v=saysStop(s,m);if(!v||v.kind==='mate'||v.kind==='dodge')return[];const n=C.make(s,m),[me,op]=s.t==='w'?['White','Black']:['Black','White'];
+function stopFrames(s,m){const v=saysStop(s,m);if(!v||/^(mate|dodge|plan)$/.test(v.kind))return[];const n=C.make(s,m),[me,op]=s.t==='w'?['White','Black']:['Black','White'];
  if(v.kind==='threat'){if(!v.ex)return[];const a=C.make(n,v.ex.u),b=C.from(a,v.ex.q.pv[1]);if(!b)return[];const c=caption(a,b,v.ex.q.pv.slice(2));
   return[{s:a,m:v.ex.u,text:`If ${op} overlooks it and plays ${C.san(n,v.ex.u)}…`,ev:[v.ex.q]},{s:C.make(a,b),m:b,text:`…${c}${/checkmate/.test(c)?'':` That costs ${op} about ${Math.round(v.ex.cost)} points of winning chances.`}`}]}
  const a=C.make(n,v.u),b=C.make(a,v.r),x=v.kind==='stop'?`${me} takes on ${C.name(v.r.t)}${v.pin?`, and ${v.pin} can’t take back because it’s pinned`:''}${v.at!==undefined&&b.b[v.at]&&v.at!==v.r.t&&see(b,v.at)<1?`${v.pin?'.':','} ${v.pin?'T':'and t'}he ${NAME[b.b[v.at].toLowerCase()]} on ${C.name(v.at)} is ${v.pin?'':'no longer attacked by the '+NAME[a.b[v.u.t].toLowerCase()]}`.replace(/ is $/,' stays safe'):''}.`:caption(a,v.r);
@@ -67633,7 +67655,7 @@ function purpose(s,m,rest){shownAt=1;const n=C.make(s,m),l=s.b[m.f].toLowerCase(
  if(C.check(n)){const z=C.from(n,rest[0]||''),q=z&&!n.b[z.t]&&C.make(n,z),y=q&&C.from(q,rest[1]||'');return y&&n.b[y.t]&&freeWin(q,y)>=1?`, a check that picks up ${the(q,y.t)} next`:', giving check'}
  const ug=undermine(m,n)||fewerChecks(s,m,n);if(ug)return ug;
  let p=n,at=m.t;for(let i=0;i<Math.min(6,rest.length);i++){const z=C.from(p,rest[i]);if(!z)break;const mineNow=p.t===me,q=C.make(p,z);
-  if(mineNow&&z.f===at&&l!=='p'&&l!=='k'){if(p.b[z.t]){if(n.b[z.t]===p.b[z.t]&&strikes(n,m.t,z.t))return shownAt=i+2,`, aiming at ${the(n,z.t)}`;break}const h=hits(q,z.t);if(h)return shownAt=i+2,`, heading for ${C.name(z.t)}, where it attacks ${the(q,h.t)}`;break}
+  if(mineNow&&z.f===at&&l!=='p'&&l!=='k'){if(p.b[z.t]){if(n.b[z.t]===p.b[z.t]&&strikes(n,m.t,z.t))return shownAt=i+2,`, aiming at ${the(n,z.t)}`;break}const h=z.t!==m.f&&hits(q,z.t);if(h)return shownAt=i+2,`, heading for ${C.name(z.t)}, where it attacks ${the(q,h.t)}`;break}
   if(mineNow&&l==='p'&&!/^[de][45]$/.test(C.name(m.t))&&p.b[z.f].toLowerCase()==='p'&&/^[cdef][45]$/.test(C.name(z.t))&&Math.abs((z.t&7)-(m.t&7))===1&&!p.b[z.t])return shownAt=i+2,`, preparing ${C.san(p,z)}`;
   if(!mineNow&&z.t===at)break;
   if(mineNow&&i<4&&z.f!==at){ // the next move is one this move makes possible: a pawn push it backs up, or a piece it lets out
@@ -67674,7 +67696,7 @@ function proof(s,pv,bad){const me=s.t,v=[],P=[s],M=[];for(const u of pv.slice(0,
  // material that is won later in the line and stays won
  const C2=[];for(let i=1;i<=(bad?L:Math.min(L,9));i++)if(calm(i))C2.push(i);const end=C2.length?d(C2[C2.length-1]):0,lasts=(i,n)=>C2.every(j=>j<i||d(j)>=n);
  if(end>=1&&(k>L||!C2.includes(k)||d(k)<(end>=3?end-1:end))){const full=C2.find(i=>i>=(bad?2:1)&&lasts(i,end>=3?end-1:end)),some=C2.find(i=>i>=(bad?2:1)&&d(i)<=end&&lasts(i,1)),w=bad?full<=9?full:some:!took(1)||!(full<=7)?some:full;if(w<=(bad?12:took(1)?7:5))k=Math.max(k,w)}
- if(!bad&&end<1&&!took(1)&&saysStop(s,M[0])&&stopOf(s,M[0]).kind!=='mate')return v.slice(0,1);
+ if(!bad&&end<1&&!took(1)&&saysStop(s,M[0])&&stopOf(s,M[0]).kind!=='mate'){const to=stopOf(s,M[0]).to;let at=M[0].t;if(to!==undefined)for(let i=1;i<Math.min(5,L);i++){if(M[i].f===at&&P[i].t===me){at=M[i].t;if(at===to&&calm(i+1))return v.slice(0,i+1)}else if(M[i].t===at)break}return v.slice(0,1)}
  // a big gain that is about to be handed back is not the result
  if(!bad&&d(k)-end>=2){const i=C2.find(i=>i>k&&i<=k+4&&d(i)-end<2);if(i)k=i}
  // finish anything still hanging
@@ -68504,6 +68526,6 @@ function open(d={}){applyLook();let last=d.pgn;try{last??=localStorage.pmGame}ca
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:g?.pgn,ply,flip,depth:$('depth').value,draft:$('pgn').value,dlg:$('dlg').open}));
 if(hot?.ready)hot.ready(open);else open(hot?.data??{});
 if($('web')&&phone&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)$('home').hidden=false;
-window.PM={guarding,pinnedAt,undermine,fewerChecks,notDeep,deepLeft,oldLeft,get lookedAt(){return lookedAt},get rawM(){return rawM},get form(){return form},get foes(){return foes},odd,oddGame,checkBans,scanOdd,get ban(){return ban},humming,get hum(){return hum},keepGoing,offNow,offFlip,get off(){return off},set off(x){off=x},reviewRecent,closest,likeOf,prize,findFault,faultOf,faults,shift,scar,allows,haul,loses,misses,net,follow,last,trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
+window.PM={planOf,guarding,pinnedAt,undermine,fewerChecks,notDeep,deepLeft,oldLeft,get lookedAt(){return lookedAt},get rawM(){return rawM},get form(){return form},get foes(){return foes},odd,oddGame,checkBans,scanOdd,get ban(){return ban},humming,get hum(){return hum},keepGoing,offNow,offFlip,get off(){return off},set off(x){off=x},reviewRecent,closest,likeOf,prize,findFault,faultOf,faults,shift,scar,allows,haul,loses,misses,net,follow,last,trnNext,trnMove,setup,PUZ,cloud,connect,mergeState,canon,get link(){return link},get ostat(){return ostat},get look(){return look},set look(x){look=x},relook,noteFixed,score,today,payback,see,baitOf,parse:parsePGN,baitFrames,findStop,phone,dayStart,dayRow,today,get day(){return day},set day(x){day=x},dayOpening,threatOf,nullLines,threatStart,clockOf,critical,openClock,PUZL:PUZ,flipTurn,get games(){return games},recent,todo,myErrors,openProg,get prog(){return prog},get fixed(){return fixed},ownRates,scanMine,keyOf,get saved(){return saved},pool,queue,people,played,winRate,realLine,sortMistake,tactic,problem,OPS:OPEN,challenge,noteOpen,linesOf,openOf,weak,PUZ,get fst(){return fst},similar:k=>similar(trn,k),startWalk,get prac(){return prac},problem,answer,gist,playedLine,feature,weakPawn,outpost,passed,findStop,stopOf,stopFrames,proof,trade,get walk(){return walk},isBook,known,opName,right:()=>trnRight(),explain,purpose,key,caption,settle1,trnWalk:async()=>{await trnWalk();return walk.title+'\n    '+walk.fr.map(f=>(f.m?'- ':'')+f.text).join('\n    ')},countPos,prepare:n=>prepare(trn),LOOKS,OPEN:()=>OPEN,linesOf,get trn(){return trn},get batch(){return batch},playedLike,given,forget(){saved={}},accuracy,chance,C,think,mine,start,get g(){return g}};
 }
 </script></body></html>
