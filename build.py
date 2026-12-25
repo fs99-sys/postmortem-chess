@@ -58,7 +58,7 @@ rules = f"default-src 'none'; script-src 'self' {prints} 'wasm-unsafe-eval'; wor
 assert site.count('<meta charset="utf-8">') == 1
 site = site.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">\n<meta name="referrer" content="no-referrer">')
 (docs/'index.html').write_text(site)
-(docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#2b2b2b', 'theme_color': '#202020',
+(docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#141414', 'theme_color': '#1f1f1f',
   'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
 (docs/'.nojekyll').write_text('')
 mark = hashlib.sha256(b''.join((docs/f).read_bytes() for f in ['index.html', 'manifest.webmanifest', *files])).hexdigest()[:12]
