@@ -37,6 +37,14 @@ docs.mkdir(exist_ok=True)
 shutil.copy(web/'OFL.txt', docs/'OFL.txt')
 files = ['schibsted-grotesk.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png']
 for f in files: shutil.copy(web/f, docs/f)
+# Maia, which plays the opponent's moves in opening practice. The two large files download only when practice first needs them.
+(docs/'maia').mkdir(exist_ok=True)
+big = ['model.gz', 'runtime.gz']
+for f in [*big, 'LICENSE.txt']: shutil.copy(web/'maia'/f, docs/'maia'/f)
+stamp = hashlib.sha256(b''.join((web/'maia'/f).read_bytes() for f in big)).hexdigest()[:12]
+(docs/'maia/worker.js').write_text((web/'maia/worker.js').read_text().replace('VERSION', stamp))
+shutil.copy(web/'maia/ort.mjs', docs/'maia/ort.mjs')
+files += ['maia/worker.js', 'maia/ort.mjs']
 font = [l for l in page.split('\n') if 'fonts.googleapis.com' in l]
 assert len(font) == 1
 site = page.replace(font[0], '<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(schibsted-grotesk.woff2) format("woff2")}</style>')
