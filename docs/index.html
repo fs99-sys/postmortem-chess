@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A free chess game reviewer. Paste a PGN and an engine running in the browser grades every move, scores each player's accuracy, draws the winning-chances graph and explains errors. Link a Chess.com username to list your games. You can explore side lines on the board and replay your mistakes as puzzles. Also called game analysis or game review.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A free chess game reviewer that runs in your browser. It grades every move, explains mistakes and turns them into practice.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="96x96" href="favicon-0046e9a3.png"><link rel="apple-touch-icon" href="icon-180-1db33f03.png">
 <meta name="theme-color" content="#1f1f1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Postmortem"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script id="web">if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.storage?.persist?.().catch(()=>{})</script>
 <style>@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(schibsted-grotesk.woff2) format("woff2")}</style>
@@ -188,7 +188,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Postmortem as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
 <div id="offs" hidden><h2>Explanations marked as off</h2><p id="offn" class="hint" style="margin:0 0 10px"></p><div class="row" style="margin-bottom:16px"><button id="offc">Clear the list</button></div></div>
-<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.30</p></dialog>
+<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.31</p></dialog>
 <script type="text/plain" id="sfjs">/*!
  * Stockfish.js 19 (c) 2026, Chess.com, LLC
  * https://github.com/nmrugg/stockfish.js

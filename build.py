@@ -35,8 +35,16 @@ print('index.html', round(len(page)/1e6, 1), 'MB')
 web, docs = d/'web', d/'docs'
 docs.mkdir(exist_ok=True)
 shutil.copy(web/'OFL.txt', docs/'OFL.txt')
-files = ['schibsted-grotesk.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png']
-for f in files: shutil.copy(web/f, docs/f)
+files = ['schibsted-grotesk.woff2']
+shutil.copy(web/files[0], docs/files[0])
+# Browsers keep icons for a very long time, so each icon's name holds a fingerprint: a changed icon is a new file.
+for old in [*docs.glob('icon-*.png'), *docs.glob('favicon*.png')]: old.unlink()
+icons = {}
+for f in ['icon-180.png', 'icon-192.png', 'icon-512.png', 'favicon.png']:
+    b = (web/f).read_bytes()
+    icons[f] = f[:-4] + '-' + hashlib.sha256(b).hexdigest()[:8] + '.png'
+    (docs/icons[f]).write_bytes(b)
+files += icons.values()
 # Maia, which plays the opponent's moves in opening practice. The two large files download only when practice first needs them.
 (docs/'maia').mkdir(exist_ok=True)
 big = ['model.gz', 'runtime.gz']
@@ -48,7 +56,11 @@ files += ['maia/worker.js', 'maia/ort.mjs']
 font = [l for l in page.split('\n') if 'fonts.googleapis.com' in l]
 assert len(font) == 1
 site = page.replace(font[0], '<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(schibsted-grotesk.woff2) format("woff2")}</style>')
-site = site.replace('<!--WEB-->', (web/'head.html').read_text().strip())
+head = (web/'head.html').read_text().strip()
+for f in ['icon-180.png', 'favicon.png']:
+    assert head.count(f'"{f}"') == 1
+    head = head.replace(f'"{f}"', f'"{icons[f]}"')
+site = site.replace('<!--WEB-->', head)
 # The browser runs only the scripts listed here by fingerprint, and lets the page talk only to Chess.com and GitHub.
 # Text from outside that somehow got into the page could therefore neither run nor send anything elsewhere.
 code = [m[2] for m in re.finditer(r'<script([^>]*)>(.*?)</script>', site, re.S) if 'text/plain' not in m[1]]
@@ -59,7 +71,7 @@ assert site.count('<meta charset="utf-8">') == 1
 site = site.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">\n<meta name="referrer" content="no-referrer">')
 (docs/'index.html').write_text(site)
 (docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#141414', 'theme_color': '#1f1f1f',
-  'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
+  'icons': [{'src': icons[f'icon-{n}.png'], 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
 (docs/'.nojekyll').write_text('')
 mark = hashlib.sha256(b''.join((docs/f).read_bytes() for f in ['index.html', 'manifest.webmanifest', *files])).hexdigest()[:12]
 (docs/'sw.js').write_text((web/'sw.js').read_text().replace('VERSION', mark).replace("'FILES'", json.dumps(['./', 'manifest.webmanifest', *files])))
