@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wkc+3Tehb44X06z+Y4pJzxTkrG5O3he0utYikuPZ21Y=' 'sha256-fryyd9MJ5/ONx89cFYI28++9yU1vPGXA5O9fEa/9pGs=' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: https://api.chess.com https://api.github.com; img-src 'self' data: blob:; style-src 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Postmortem chess review</title>
 <meta name="claude:search" content="A free chess game reviewer. Paste a PGN and an engine running in the browser grades every move, scores each player's accuracy, draws the winning-chances graph and explains errors. Link a Chess.com username to list your games. You can explore side lines on the board and replay your mistakes as puzzles. Plum and white board layout; also called game analysis or game review.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -186,7 +188,7 @@ header select{flex:none}@media(max-width:360px){h1{font-size:18px}}
 <h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Postmortem as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
 <div id="offs" hidden><h2>Explanations marked as off</h2><p id="offn" class="hint" style="margin:0 0 10px"></p><div class="row" style="margin-bottom:16px"><button id="offc">Clear the list</button></div></div>
-<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.27</p></dialog>
+<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.28</p></dialog>
 <script type="text/plain" id="sfjs">/*!
  * Stockfish.js 19 (c) 2026, Chess.com, LLC
  * https://github.com/nmrugg/stockfish.js
@@ -67369,7 +67371,7 @@ async function cloudRun(){const L=link;L.id||=Math.random().toString(36).slice(2
  for(let tries=0;;tries++){let ref=null;try{ref=(await hub(`${P}/git/ref/heads/${BR}`)).object.sha}catch(e){if(e.code!==404&&e.code!==409)throw e}
   let files=null,far=null,farLook=null;const got=[];if(ref&&ref!==L.head){const x=await hub(`${P}/git/trees/${ref}?recursive=1`);files={};for(const z of x.tree)if(z.type==='blob')files[z.path]=z.sha;L.next={head:ref,tree:x.sha};
    if(files['state.json']&&files['state.json']!==L.st){far=JSON.parse(await blobText(P,files['state.json']));if(far.v>1)throw Error('Another device has a newer version. Close Postmortem and open it again to update.')}
-   if(files['style.json']&&files['style.json']!==L.sty)farLook=JSON.parse(await blobText(P,files['style.json']));
+   if(files['style.json']&&files['style.json']!==L.sty)farLook=cleanLook(JSON.parse(await blobText(P,files['style.json'])));
    const want=Object.keys(files).map(p=>[/^reviews\/(\w+)\.json$/.exec(p)?.[1],files[p]]).filter(([k,sha])=>k&&L.rv?.[k]?.[0]!==sha&&!aged(k));
    await Promise.all([0,1,2,3].map(async()=>{for(let z;z=want.pop();){const x=JSON.parse(await blobText(P,z[1]));got.push([...z,x])}}))}
   if(gone())return;
@@ -67460,9 +67462,17 @@ const SETS={
  classic:['Classic',{p:'<path d="M16 17h8q-1 7 4 12H12q5-5 4-12z"/><circle cx="20" cy="12.500" r="5.500"/>',r:'<path d="M10 7h5v4h3V7h4v4h3V7h5v9l-4 3v7l2 3H12l2-3v-7l-4-3z"/>',b:'<path d="M20 8q9 6 8 13-1 3-4 4l1 4H15l1-4q-3-1-4-4-1-7 8-13z"/><circle cx="20" cy="6.500" r="2.500"/><path d="M20 14v7M16.500 17.500h7"/>',q:'<path d="M7 12l6 5 2-10 5 9 5-9 2 10 6-5-5 17H12z"/><circle cx="7" cy="11" r="2"/><circle cx="15" cy="6.500" r="2"/><circle cx="25" cy="6.500" r="2"/><circle cx="33" cy="11" r="2"/>',k:'<path d="M18.500 3h3v3h3v3h-3v5h-3V9h-3V6h3z"/><path d="M20 15q12-6 12 3 0 6-5 11H13q-5-5-5-11 0-9 12-3z"/>',n:'<path d="M13 29q0-7 6-11-4 0-6 4l-4-1q-2-4 3-9 2-4 6-5l1-4 3 4q9 4 8 22z"/><path d="M17 12.500h.1"/>'},BASE],
  block:['Block',{p:'<path d="M14 18h12v17H14z"/>',r:'<path d="M9 10h22v25H9z"/><path d="M16 10v6M24 10v6"/>',b:'<path d="M20 6l9 14v15H11V20z"/><path d="M20 14v8"/>',n:'<path d="M11 35V15l8-8h10v11h-8l8 17z"/><path d="M22 12h.1"/>',q:'<path d="M8 8l6 7 6-9 6 9 6-7v27H8z"/>',k:'<path d="M9 14h22v21H9z"/><path d="M20 4v10M15.500 8.500h9"/>'},''],
  token:['Lettered',Object.fromEntries([...'pnbrqk'].map(x=>[x,`<circle cx="20" cy="20" r="${x==='p'?12:16}"/><text x="20" y="${x==='p'?25:27}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${x==='p'?14:20}" stroke="none" fill="INK">${x.toUpperCase()}</text>`])),'']};
+const SPEED={slow:640,normal:320,fast:140,instant:0};
 const THEMES={plum:['Plum','#ebe4f4','#7c65a5'],club:['Club green','#eef0dc','#5f8a5a'],walnut:['Walnut','#ecd9bb','#a5754d'],ocean:['Ocean','#dfeaf2','#5683a6'],slate:['Slate','#d9dbe0','#707784']};
 const DEF=Object.fromEntries(Object.entries(G).map(([k,v])=>[k,v[2]])),MARK=Object.fromEntries(Object.entries(G).map(([k,v])=>[k,v[1]])),icon=k=>look.ic?.[k]?`<img alt="${G[k][0]}" src="${esc(look.ic[k])}">`:'',stock=()=>({theme:'plum',l:THEMES.plum[1],d:THEMES.plum[2],set:'classic',g:{},mk:{},ic:{},auto:false,arrows:3,speed:'normal',size:32,names:false,own:null,mineOnly:false,hum:true,maia:true});
-let look=stock();try{Object.assign(look,JSON.parse(localStorage.pmStyle||'{}'))}catch{}
+// A look can come from a backup file or another device, and parts of it end up inside the page, so every color, image and name is checked first. Anything odd is left out.
+const COLOR=/^#[0-9a-f]{6}$/i,PIC=/^data:image\/[\w.+-]+[;,]/i,LID=/^[\w-]{1,60}$/;
+function cleanLook(o){const S=stock(),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),z={...S,...(obj(o)?o:{})},part=(x,ok)=>obj(x)?Object.fromEntries(Object.entries(x).filter(([k,v])=>/^[a-z]{1,20}$/i.test(k)&&typeof v==='string'&&ok(v))):{},
+ men=p=>{const q=part(p,v=>PIC.test(v));return[...'wb'].every(c=>[...'pnbrqk'].every(l=>q[c+l]))?q:null},name=x=>typeof x==='string'?x.slice(0,80):'Untitled';
+ for(const k of['l','d'])if(!COLOR.test(z[k]))z[k]=S[k];z.g=part(z.g,v=>COLOR.test(v));z.mk=part(z.mk,v=>v.length<=4);z.ic=part(z.ic,v=>PIC.test(v));z.own=men(z.own);if(!(z.set==='own'&&z.own)&&!Object.hasOwn(SETS,z.set))z.set=S.set;
+ if(typeof z.theme!=='string'||!Object.hasOwn(THEMES,z.theme)&&!/^img:[\w-]{1,60}$/.test(z.theme))z.theme='custom';if(!Object.hasOwn(SPEED,z.speed))z.speed=S.speed;z.arrows=[0,1,3].includes(+z.arrows)?+z.arrows:S.arrows;z.size=+z.size>=10&&+z.size<=100?+z.size:S.size;
+ for(const k of['sets','boards'])if(z[k]!==undefined)z[k]=(Array.isArray(z[k])?z[k]:[]).filter(x=>obj(x)&&LID.test(x.id)&&(k==='sets'?men(x.p):PIC.test(x.p)&&COLOR.test(x.l)&&COLOR.test(x.d))).map(x=>({...x,n:name(x.n)}));return z}
+let look=stock();try{look=cleanLook(JSON.parse(localStorage.pmStyle||'{}'))}catch{}
 // Every set of own pieces is kept in look.sets. The one in use is also in look.own, which is where the board and older versions look for it.
 const setId=p=>hash(canon(p)),freeName=(L,base)=>{const N=(L||[]).map(s=>s.n);let i=1;while(N.includes(i>1?`${base} ${i}`:base))i++;return i>1?`${base} ${i}`:base};
 function keepOwn(){if(!look.own)return;const id=setId(look.own);if(!look.sets?.some(s=>s.id===id))look.sets=[...(look.sets||[]),{id,n:freeName(look.sets,'My pieces'),p:look.own}]}
@@ -67484,7 +67494,6 @@ function applyLook(save){keepOwn();const R=document.documentElement.style;R.setP
 const piece=p=>{const w=C.white(p),l=p.toLowerCase();if(look.set==='own'&&look.own)return`<img alt="" src="${esc(look.own[(w?'w':'b')+l])}">`;const[,a,base]=SETS[look.set]||SETS.classic;return`<svg viewBox="0 0 40 40" fill="${w?'#fff':'#2b2036'}" stroke="${w?'#2b2036':'#e6dcf2'}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${a[l].replace('INK',w?'#2b2036':'#fff')}${base}</svg>`};
 // ---------- Explanations played out on the board
 let walk=null,slide=null; // slide: the move to animate on the next draw, {m, back}
-const SPEED={slow:640,normal:320,fast:140,instant:0};
 function glide(m,back){const ms=slide?.ms??SPEED[look.speed]??320;if(!ms||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const z=$('board').clientWidth/8*(flip?-1:1),go=(f,t)=>{const e=$('board').querySelector(`[data-q="${t}"]`),v=e?.querySelector('svg,img:not(.badge img)');if(!v)return;e.style.zIndex=4;v.animate([{transform:`translate(${((f&7)-(t&7))*z}px,${((f>>3)-(t>>3))*z}px)`},{transform:'none'}],{duration:ms,easing:'ease-out'}).onfinish=()=>e.style.zIndex=''};
  const run=(f,t)=>back?go(t,f):go(f,t);run(m.f,m.t);

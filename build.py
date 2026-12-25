@@ -49,6 +49,14 @@ font = [l for l in page.split('\n') if 'fonts.googleapis.com' in l]
 assert len(font) == 1
 site = page.replace(font[0], '<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(schibsted-grotesk.woff2) format("woff2")}</style>')
 site = site.replace('<!--WEB-->', (web/'head.html').read_text().strip())
+# The browser runs only the scripts listed here by fingerprint, and lets the page talk only to Chess.com and GitHub.
+# Text from outside that somehow got into the page could therefore neither run nor send anything elsewhere.
+code = [m[2] for m in re.finditer(r'<script([^>]*)>(.*?)</script>', site, re.S) if 'text/plain' not in m[1]]
+assert len(code) == 2 and not re.search(r'<[a-z][^<>]*\son[a-z]+=["\']', re.sub(r'<script.*?</script>', '', site, flags=re.S))
+prints = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(c.encode()).digest()).decode() + "'" for c in code)
+rules = f"default-src 'none'; script-src 'self' {prints} 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: https://api.chess.com https://api.github.com; img-src 'self' data: blob:; style-src 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+assert site.count('<meta charset="utf-8">') == 1
+site = site.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">\n<meta name="referrer" content="no-referrer">')
 (docs/'index.html').write_text(site)
 (docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#17121f', 'theme_color': '#4b3570',
   'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
