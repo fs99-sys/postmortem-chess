@@ -25,7 +25,7 @@ Settings has **Sync my devices**. It stores your data on a `postmortem-sync` bra
 | Stockfish 19 lite (WebAssembly) | [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), from [Stockfish](https://github.com/official-stockfish/Stockfish) | GPL-3.0 |
 | Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 |
 | Puzzles and what players play | [database.lichess.org](https://database.lichess.org/) | CC0 |
-| Maia-3 5M, which plays rarer opponent moves in opening practice | [CSSLab/maia3](https://github.com/CSSLab/maia3), converted by [maia3-js](https://www.npmjs.com/package/maia3-js) | AGPL-3.0, [copy](web/maia/LICENSE.txt) |
+| Maia-3 5M, which plays rarer opponent moves in opening practice and the opponent in Finish the win | [CSSLab/maia3](https://github.com/CSSLab/maia3), converted by [maia3-js](https://www.npmjs.com/package/maia3-js) | AGPL-3.0, [copy](web/maia/LICENSE.txt) |
 | ONNX Runtime Web, which runs Maia | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | Schibsted Grotesk font | [Google Fonts](https://fonts.google.com/specimen/Schibsted+Grotesk) | OFL 1.1 |
 
