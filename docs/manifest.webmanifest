@@ -1,6 +1,6 @@
 {
- "name": "Postmortem chess review",
- "short_name": "Postmortem",
+ "name": "Hindsight chess review",
+ "short_name": "Hindsight",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

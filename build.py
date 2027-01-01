@@ -22,6 +22,8 @@ puz = (d/'engine/puzzles.txt')  # database.lichess.org puzzles, CC0
 assert page.count('<!--PUZZLES-->') == 1
 page = page.replace('<!--PUZZLES-->', f'<script type="text/plain" id="puz">{puz.read_text() if puz.exists() else ""}</script>')
 ppl = (d/'engine/players.txt')  # what players do, from database.lichess.org games, CC0
+assert page.count('<!--IDEAS-->') == 1
+page = page.replace('<!--IDEAS-->', f'<script type="text/plain" id="ideas">{(d/"engine/ideas.txt").read_text().strip()}</script>')
 assert page.count('<!--PLAYERS-->') == 1
 page = page.replace('<!--PLAYERS-->', f'<script type="text/plain" id="ply">{ppl.read_text() if ppl.exists() else ""}</script>')
 pos = (d/'engine/bookpos.txt').read_text()  # hashes of every position in openings.txt
@@ -70,7 +72,7 @@ rules = f"default-src 'none'; script-src 'self' {prints} 'wasm-unsafe-eval'; wor
 assert site.count('<meta charset="utf-8">') == 1
 site = site.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">\n<meta name="referrer" content="no-referrer">')
 (docs/'index.html').write_text(site)
-(docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Postmortem chess review', 'short_name': 'Postmortem', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#141414', 'theme_color': '#1f1f1f',
+(docs/'manifest.webmanifest').write_text(json.dumps({'name': 'Hindsight chess review', 'short_name': 'Hindsight', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#141414', 'theme_color': '#1f1f1f',
   'icons': [{'src': icons[f'icon-{n}.png'], 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]}, indent=1))
 (docs/'.nojekyll').write_text('')
 mark = hashlib.sha256(b''.join((docs/f).read_bytes() for f in ['index.html', 'manifest.webmanifest', *files])).hexdigest()[:12]

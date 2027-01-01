@@ -1,0 +1,312 @@
+# Ruy Lopez
+Pressure on e5|The bishop on b5 hits the knight on c6, and that knight guards the pawn on e5. White wins nothing yet, but Black has to keep an eye on it.|e4 e5 Nf3 Nc6 Bb5|b5c6 c6e5 f3e5
+Build the center with c3 and d4|White castles, plays c3, then pushes d4. If Black takes, White takes back with the c-pawn and keeps two pawns in the center.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4|c3d4 d4e5
+Walk the knight to the kingside|The knight from b1 goes to d2, f1 and g3, where it can jump to f5 near Black’s king.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 d3 b5 Bb3 d6 c3 O-O Nbd2 Na5 Bc2 c5 Re1 Nc6 Nf1 Re8 Ng3|g3f5
+The pawn on e5 isn’t free|If White trades on c6 and grabs e5, the queen comes to d4 and hits the knight and the pawn on e4. Black gets the pawn back.|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4|d4e5 d4e4
+# Italian Game
+Aim at f7|The bishop on c4 looks at f7, the pawn only Black’s king protects.|e4 e5 Nf3 Nc6 Bc4|c4f7
+Take the center with c3 and d4|White prepares d4 with c3. The push attacks e5 and the bishop on c5 at once.|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4|d4c5 d4e5
+Go slowly with d3|White can also keep the center closed, castle, and improve the pieces before pushing d4 later.|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6|d3d4
+Watch the d5 break|Black’s freeing move is d5, which attacks the pawn on e4 and the bishop on c4 together.|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O O-O d5|d5c4 d5e4
+# Evans Gambit
+A pawn for time|White gives the b-pawn to pull the bishop away. Then c3 hits it and prepares d4.|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3|c3b4
+Rule the center|After d4, White has open lines while Black’s bishop has lost time moving.|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4|d4e5 c4f7
+Queen to b3|The queen lines up behind the bishop, and both aim at f7.|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 d6 Qb3|c4f7 b3f7
+Black can give the pawn back|Black’s safest plan is d5, returning a pawn to finish developing.|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Be7 d4 Na5|a5c4
+# Scotch Game
+Open the center right away|White plays d4 on move three. The knight that takes back on d4 stands well in the middle.|e4 e5 Nf3 Nc6 d4 exd4 Nxd4|d4c6 d4f5
+Trade on c6, then push e5|When Black’s knight comes to f6, White takes on c6 and chases it with e5.|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5|e5f6
+Support d4|When Black’s bishop attacks the knight on d4, Be3 protects it and develops.|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3|c5d4 e3d4
+Black goes after e5|Black answers e5 with Qe7. The queen attacks the pawn, and White has to defend it with Qe2.|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5|e7e5
+# Four Knights Game
+Develop first|Both sides bring out all four knights. White then picks a square for the bishop, with b5 the most active.|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5|b5c6
+Open with d4|White can open the center at once, and the knight takes back on d4.|e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nxd4|d4c6
+Pin the knight|With Bg5, White pins the knight on f6 to the queen.|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6 Bg5|g5d8
+The fork trick|If White plays Bc4, Black can take on e4. When the knight takes back, d5 forks the bishop and the knight.|e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5|d5c4 d5e4
+# Vienna Game
+Keep the f-pawn free|The knight goes to c3 first and leaves f3 empty, so the f-pawn can go to f4.|e4 e5 Nc3 Nf6 f4|f4e5
+Answer with d5|Black shouldn’t take on f4, because e5 then chases the knight. Hitting back with d5 is the best reply.|e4 e5 Nc3 Nf6 f4 d5|d5e4 e5f4
+Bishop to c4|White can also develop calmly. The bishop aims at f7, and d3 supports the center.|e4 e5 Nc3 Nf6 Bc4 Nc6 d3|c4f7 d3e4
+Watch the fork trick|Black can take on e4, because after the knight takes back, d5 forks the knight and the bishop. White’s best answer is Qh5 at once.|e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5|h5f7 h5e5
+# King's Gambit
+Open the f-file|White offers a pawn to pull Black’s e-pawn away. The f-file opens toward f7, and White can take the center with d4.|e4 e5 f4 exf4 Nf3 d6 d4|d4e5
+Stop the check first|Nf3 is important, because it stops the queen’s check on h4.|e4 e5 f4 exf4 Nf3|f3h4
+Break up the pawn chain|When Black holds the pawn with g5, White hits the chain with h4.|e4 e5 f4 exf4 Nf3 g5 h4|h4g5
+White’s own king|Moving the f-pawn opens lines to White’s king, too. White should castle fast and avoid quiet moves.|e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bc4 Nxd5 O-O|c4d5
+# Danish Gambit
+Two pawns for two bishops|White gives up two pawns, and the bishops on b2 and c4 point straight at Black’s kingside.|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2|b2g7 c4f7
+Black’s best answer is d5|Black gives a pawn back with d5 to slow the attack down and develop.|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d5|d5c4 d5e4
+Declining with d5|Black can also skip the second pawn and play d5 at once. After White takes, the queen comes to the center.|e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4|d5d4
+Speed is everything|White is behind in material, so quiet moves help Black. Every move should develop or make a threat.|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d6 Nf3 Nf6 O-O|b2f6
+# Bishop's Opening
+Bishop first, knight later|The bishop aims at f7, and the f-pawn can still move.|e4 e5 Bc4|c4f7
+Hold e4 with d3|When Black’s knight attacks e4, d3 protects it. The game often turns into a calm Italian.|e4 e5 Bc4 Nf6 d3|f6e4 d3e4
+Push f4 later|With the knight still at home, White can play f4 and open the f-file.|e4 e5 Bc4 Bc5 Nc3 Nf6 d3 d6 f4|f4e5
+Black plays c6 and d5|Black’s main plan is c6 and then d5, gaining time on the bishop.|e4 e5 Bc4 Nf6 d3 c6 Nf3 d5 Bb3|d5e4
+# Ponziani Opening
+Build the center with c3|White prepares d4 so a pawn can take back there. The price is that the knight from b1 can’t use c3.|e4 e5 Nf3 Nc6 c3 Nf6 d4|c3d4 d4e5
+Black hits back with d5|Because c3 is taken by a pawn, Black can strike at e4 with d5 right away.|e4 e5 Nf3 Nc6 c3 d5|d5e4
+Queen to a4|After d5, the queen pins the knight on c6 to the king and looks along the row at e4.|e4 e5 Nf3 Nc6 c3 d5 Qa4|a4c6 a4e4
+If Black takes on e4|White doesn’t have to panic. The bishop hits the knight from d3, and White can take on e5 next.|e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4 Bd3|d3e4 f3e5
+# Open Sicilian (against the Sicilian)
+Open lines, fast pieces|White trades the d-pawn for Black’s c-pawn. White’s knight stands well on d4, and the pieces come out quickly.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3|d4f5 c3d5
+Castle long and storm|White puts the king on c1 and runs the g and h-pawns at Black’s king.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5|h2h4 g2g4
+The outpost on d5|When Black plays e5, the d5 square has no pawn guarding it anymore. A white knight wants to live there.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7|c3d5
+Black’s c-file|Black gets the half-open c-file and pushes b5. White should watch the knight on c3, which holds e4.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 f3 e5 Nb3 Be6 Be3 h5|c3e4
+# Smith-Morra Gambit (against the Sicilian)
+A pawn for open files|White gives a pawn. The knight reaches c3 at once, and the rooks can take the c and d-files.|e4 c5 d4 cxd4 c3 dxc3 Nxc3|f1c4
+The usual setup|Knight on f3, bishop on c4, castle, queen on e2, rook on d1. Everything points at the center.|e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O Nf6 Qe2 Be7 Rd1|d1d6 e2e4
+Threaten e5|With the queen on e2 and rook on d1, the push e5 is a real threat, because Black’s pawn on d6 stands in front of the queen. If it takes on e5, the rook takes the queen.|e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O Nf6 Qe2 a6 Rd1|e4e5 d1d8
+Black can decline|Black can skip the pawn with Nf6, and after e5 the knight goes to d5.|e4 c5 d4 cxd4 c3 Nf6 e5 Nd5|e5f6
+# Alapin Sicilian (against the Sicilian)
+A pawn center with c3 and d4|White wants d4 with a pawn ready to take back, so the center stays White’s.|e4 c5 c3 e6 d4|c3d4 d4c5
+Chase the knight with e5|When Black attacks e4 with the knight, e5 pushes it to d5.|e4 c5 c3 Nf6 e5 Nd5 d4|e5f6
+Black hits with d5|Black can bring the queen out early, because c3 is taken and no knight can chase her from there.|e4 c5 c3 d5 exd5 Qxd5 d4|d5d4
+Play with the single d-pawn|After trades on d4, White often has one pawn in the middle with no neighbors. It gives open lines, but it needs protecting.|e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3 e6 Be3 cxd4 cxd4|d5d4 e3d4
+# Closed Sicilian (against the Sicilian)
+Keep the center closed|White puts the bishop on g2 and the pawn on d3, and plays on the kingside later.|e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6|g2e4 d3e4
+Push the f-pawn|White plays f4, then prepares f5, often with g4 first. That gains space next to Black’s king.|e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 f4 e6 Nf3 Nge7 O-O O-O|g3g4
+Trade the g7 bishop|Be3 and Qd2 prepare Bh6, trading the bishop that guards Black’s king. It only works once the knight has left g8, because from there it guards h6.|e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 Be3 e6 Qd2 Nge7|e3h6
+Black runs on the queenside|Black’s plan is Rb8 and b5, chasing the knight away from c3.|e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 f4 e6 Nf3 Nge7 O-O O-O Be3 Rb8|b8b7 b7b5
+# Advance Variation (against the Caro-Kann)
+Space on the kingside|The pawn on e5 takes f6 away from Black’s knight and gives White more room.|e4 c6 d4 d5 e5|e5f6
+Chase the light bishop|When the bishop comes to f5, White can gain time on it with the g and h-pawns.|e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2|e2f4 h2h4
+Or build quietly|Nf3 and Be2, then castling, is just as good. White keeps the space and develops.|e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2|f3d4
+Black breaks with c5|Black attacks the base of the chain at d4. White supports it with c3 or Be3.|e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3|c5d4 e3d4
+# Exchange Variation (against the Caro-Kann)
+Simple development|White trades on d5 and puts the bishop on d3, where it stops Black’s bishop from coming to f5.|e4 c6 d4 d5 exd5 cxd5 Bd3|d3f5 d3h7
+Queen to b3|When Black’s light bishop goes to g4, nothing guards b7 anymore. The queen on b3 attacks b7 and d5 together.|e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3|b3b7 b3d5
+Or play c4|With c4, White attacks d5 at once and gets open lines, with one lone pawn on d4 to look after.|e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3|c4d5 c3d5
+Black’s queenside push|After some preparation, Black often runs the b-pawn to b4, to break up the pawns on c3 and d4.|e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 Qd7 Nd2 e6 Ngf3 Bxf3 Nxf3 Bd6 Bxd6 Qxd6|b7b5
+# Advance Variation (against the French)
+The chain|White’s pawns on d4 and e5 take space and lock in Black’s bishop on c8.|e4 e6 d4 d5 e5|d4e5 e5f6
+Hold d4|Black attacks d4 again and again. White backs it up with c3 and Nf3.|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6|c3d4 f3d4 c5d4 b6d4
+Aim at the king|With the bishop on d3 and space on the kingside, White looks at h7 once Black castles.|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7 Bd3|d3h7
+Careful with the pawn on d4|Black’s queen on b6 hits d4 and b2 together. White should count the attackers on d4 before moving a defender.|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3|b6d4 b6b2
+# Exchange Variation (against the French)
+An open, even game|After the trade the pawns match, and both sides develop freely. Being quicker is what counts.|e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3|d3h7
+Use the open e-file|Castle, then bring the rook to e1.|e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O|f1e1
+Pin the knight|Bg5 pins the knight on f6 to the queen and puts pressure on d5.|e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O Bg5|g5f6 f6d5
+Play c4 for more|With c4, White attacks d5 and makes the game sharper, but d4 can become weak.|e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3|c4d5 c3d5
+# Queen's Gambit
+It isn’t really a gambit|If Black takes on c4, e3 opens the bishop, and White wins the pawn back.|d4 d5 c4 dxc4 e3 Nf6 Bxc4|c4f7
+The trap on the long diagonal|If Black holds the pawn with b5 and c6, a4 opens the a-file. After the trades, the queen on f3 hits the rook on a8.|d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3|f3a8
+Pin, then look at h7|Against e6, White trades on d5, pins the knight on f6, and lines up the bishop and queen on h7.|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Qc2|c2h7 d3h7 g5f6
+Hit b7 when the bishop leaves|Once Black’s light bishop goes to f5, the queen on b3 hits b7 and d5 together.|d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3|b3b7 b3d5
+Count before taking on d5|The knight on f6 looks pinned here, but taking on d5 loses a piece: Black takes back anyway and wins the queen back with a check on b4.|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Nbd7|d7f6 f8b4
+# London System
+The same setup every game|Bishop to f4 first, then e3, and pawns on c3 and d4. The bishop gets out before the pawns lock it in.|d4 d5 Nf3 Nf6 Bf4 e6 e3 Be7 c3|e3d4 c3d4
+Knight to e5|The knight jumps to e5, held by the pawn on d4 and the bishop.|d4 d5 Nf3 Nf6 Bf4 e6 e3 Bd6 Bg3 O-O Bd3 b6 Nbd2 Bb7 Ne5|d4e5 g3e5
+Aim at h7|The bishop on d3 points at h7, and the h-pawn or queen can join in after Black castles.|d4 d5 Nf3 Nf6 Bf4 e6 e3 Be7 Bd3 O-O|d3h7
+Watch b2|The bishop left b2 alone. Black’s quick c5 and Qb6 hit it, and White answers with Qb3 or Qc2.|d4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 c3 Qb6 Qb3|b6b2 b3b6
+# Colle System
+The e4 break|White sets up quietly with e3 and Bd3. Then e4 opens the center and lets the bishop on c1 out.|d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O|e3e4
+Aim at h7|The bishop on d3 looks at h7. After e4 the queen and knight can join it.|d4 d5 Nf3 Nf6 e3 e6 Bd3|d3h7
+Take on c5, then push e4|White often takes on c5 first, so no black pawn can take on d4 when e4 comes.|d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O dxc5 Bxc5 e4|d3e4 d2e4
+Black can trade the bishop|If Black’s bishop reaches f5 early, it takes the sting out of the attack on h7.|d4 d5 Nf3 Nf6 e3 Bf5 Bd3|f5d3 d3f5
+# Catalan Opening
+The long bishop|The bishop on g2 looks down the diagonal at d5 and b7. It stays strong deep into the game.|d4 Nf6 c4 e6 g3 d5 Bg2|g2d5
+Win back the pawn on c4|If Black takes on c4, White isn’t in a hurry. Qc2 or Qa4 picks it up later.|d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2|c2c4
+Pressure on the c-file|After b5, Black’s pawn on c7 can fall behind. White tries to stop c5 and presses on it down the c-file.|d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 Qxc4 b5 Qc2 Bb7|c2c7
+Black’s plan is c5|Black wants to trade the queenside pawns with c5 and make things even.|d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 c5|c5d4
+# Trompowsky Attack
+Trade on f6|White is happy to take the knight on f6. If a pawn takes back, Black’s pawns are doubled.|d4 Nf6 Bg5 d5 Bxf6 exf6|
+If the knight jumps to e4|The bishop steps back to f4, and White chases the knight with f3.|d4 Nf6 Bg5 Ne4 Bf4 d5 f3|f3e4
+Take the center|Against e6, White can play e4 at once, because the knight on f6 is pinned.|d4 Nf6 Bg5 e6 e4|g5f6 f6e4
+Watch b2|The bishop left b2 unprotected, so c5 and Qb6 is Black’s sharpest answer.|d4 Nf6 Bg5 c5 d5 Qb6|b6b2
+# Blackmar-Diemer Gambit
+A pawn for the f-file|White gives the e-pawn, then opens the f-file with f3.|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3|f1d3
+Bishop to d3, castle, attack|The bishop looks at h7, the rook lands on the f-file, and the queen often swings to h4.|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 e6 Bg5 Be7 Bd3|d3h7 g5f6
+Black hits back at the center|Black’s good answers develop and fight for d4, such as g6 with Bg7.|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 g6 Bc4 Bg7|g7d4 c4f7
+A pawn is a pawn|If the attack slows down, Black is simply a pawn up. White shouldn’t trade queens early.|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bg4|g4f3
+# Jobava London
+Hit c7|The knight on b5 and the bishop on f4 both aim at c7. It works best before Black plays a6.|d4 d5 Nc3 Nf6 Bf4 e6 Nb5|b5c7 f4c7
+Chase a bishop on f5|White pushes f3, g4 and h4. The bishop runs short of squares and White gains space.|d4 d5 Nc3 Nf6 Bf4 Bf5 f3 e6 g4 Bg6 h4|h4h5
+Take the center if you can|If Black doesn’t play d5, White forgets the usual setup and plays e4.|d4 Nf6 Nc3 g6 e4|e4e5
+Run the h-pawn|Against g6, the pawn heads for h5 to open the h-file. White often castles long after that.|d4 d5 Nc3 Nf6 Bf4 g6 e3 Bg7 h4|h4h5
+The real test is c5|White’s c-pawn is stuck behind the knight, so an early c5 is Black’s best try. White supports d4 with e3.|d4 d5 Nc3 Nf6 Bf4 c5 e3|c5d4 e3d4
+# English Opening
+Control d5 from the side|The c-pawn, the knight on c3 and the bishop on g2 all look at d5.|c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2|c3d5 g2d5
+Push on the queenside|White gains space with b4 and opens lines for the rook and the bishop on g2.|c4 e5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 Rb1|b2b4 g2c6
+A Sicilian with colors swapped|If Black plays e5, White has a Sicilian setup with an extra move.|c4 e5 Nc3 Nf6 Nf3 Nc6|c4d5 f3e5
+Black’s d5|Black can open the center early with d5. White trades and presses down the c-file.|c4 Nf6 Nc3 e5 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7|g2c6
+# Réti Opening
+Hit the center from the side|White attacks d5 with the c-pawn instead of placing pawns in the middle.|Nf3 d5 c4|c4d5
+The long bishop|The bishop goes to g2 and looks at d5.|Nf3 d5 c4 e6 g3 Nf6 Bg2|g2d5 c4d5
+Taking on c4 is fine for White|White gets the pawn back with e3 or Na3, and develops while doing it.|Nf3 d5 c4 dxc4 e3 Nf6 Bxc4|c4f7
+Black can push d4|Black can gain space with d4. White then undermines it with e3 or b4.|Nf3 d5 c4 d4 e3|e3d4 f3d4
+# King's Indian Attack
+One setup against everything|Knight f3, bishop g2, castle, d3 and Nbd2. Then White plays e4.|Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4|e4d5 d3e4
+Push e5 and attack|With e5, White takes f6 from Black’s knight and turns to the kingside.|Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4 Nc6 Re1 b5 e5 Nd7|e5f6 h2h4
+Bring the knight over|The knight from d2 goes to f1, then e3 or h2, and heads for g4.|Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4 Nc6 Re1 b5 e5 Nd7 Nf1|f1h2 f1e3
+Black races on the queenside|While White attacks the king, Black pushes the a and b-pawns. White should keep moving.|Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4 Nc6 Re1 b5 e5 Nd7 Nf1 a5|a5a4 b5b4
+# Bird Opening
+Hold e5|The f-pawn and the knight on f3 control e5, and a knight wants to land there.|f4 d5 Nf3 Nf6 e3|f4e5 f3e5
+Bishop to b2|The bishop on b2 also looks at e5 and toward g7.|f4 d5 Nf3 Nf6 e3 e6 b3 Be7 Bb2|b2f6 b2g7
+Swing to the kingside|After castling, White can lift the queen or rook toward h4 and h3.|f4 d5 Nf3 Nf6 e3 g6 Be2 Bg7 O-O O-O|f3e5
+Beware of From’s Gambit|Black can give a pawn with e5 for a fast attack. White takes, then stops the checks on the h4 square with Nf3.|f4 e5 fxe5 d6 exd6 Bxd6 Nf3|d6h2 f3h4
+# Nimzo-Larsen Attack
+The bishop on b2|The bishop fights for e5 and looks at g7 from far away.|b3 e5 Bb2 Nc6|b2e5
+Pin the defender|With Bb5, White pressures the knight on c6 that guards e5.|b3 e5 Bb2 Nc6 e3 Nf6 Bb5|b5c6 b2e5
+Hit the center with c4 or f4|White lets Black take the center, then attacks it with pawns.|b3 d5 Bb2 Nf6 e3 e6 Nf3 Be7 c4|c4d5
+Don’t fall behind|Black gets free space in the middle. White should develop quickly and not only watch the long diagonal.|b3 e5 Bb2 Nc6 e3 d5 Bb5 Bd6|d6e5
+# Sicilian Defense
+Fight for d4|Black’s c-pawn guards d4 from the side. When White plays d4, Black trades a side pawn for a center pawn.|e4 c5 Nf3 d6 d4 cxd4|d4c3
+Use the c-file|After the trade, Black’s rook goes to c8 and presses down toward c3.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5|b5b4
+Push the b-pawn|With a6 and b5, Black gains space and gets ready to chase the knight on c3, which protects e4.|e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Nc3 Qc7 Bd3 b5|b5b4 c3e4
+Break with d5|If Black gets to play d5 safely, the game is usually equal or better for Black.|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be2 a6 O-O Nf6|d7d5
+Black’s own king|White gets quick development. Black should castle before starting trouble, and watch jumps to b5 and d5.|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nb5 d6|b5d6
+# Sicilian Najdorf
+Why a6|The pawn on a6 keeps White’s pieces out of b5 and prepares b5.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6|a6b5
+Push e5|Black often chases the knight from d4 with e5. The price is a weak square on d5.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3|c3d5
+Guard d5|The bishop on e6 and the knight on f6 watch d5, so White can’t settle there easily.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3|e6d5 f6d5
+Opposite castling|If White castles long and pushes the g-pawn, Black answers with b5 and b4. Speed matters more than material.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5|b5b4 g4g5
+# Sicilian Dragon
+The dragon bishop|The bishop on g7 looks down the long diagonal at d4, and at c3 and b2 behind it.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7|g7f6 e3d4
+Use the c-file|Black’s rook comes to c8, and a knight jumps to c4 to bother White’s king.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5|e5c4 c8c3
+Strike with d5|If White castles long before putting the bishop on c4, Black can break with d5 right away and open lines.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5|d5e4
+Expect a storm|White’s plan is Bh6 and the h-pawn against Black’s king. Black has to answer on the queenside, not wait.|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O|e3h6 h2h4
+# French Defense
+Hit the center with d5|Black lets White take space, then attacks e4 at once.|e4 e6 d4 d5|d5e4
+Break with c5|When White pushes e5, Black attacks the base of the chain at d4 with c5 and Nc6.|e4 e6 d4 d5 e5 c5 c3 Nc6|c5d4 c6d4
+Queen to b6|The queen adds pressure on d4 and looks at b2.|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6|b6d4 b6b2
+Solve the light bishop|The bishop on c8 is stuck behind e6. Black often brings it out through d7, or trades it with b6 and Ba6.|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7|d7b5
+The other break is f6|Hitting e5 with f6 opens lines for Black’s pieces, but it can leave e6 weak.|e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7 Bd3 c5 c3 Nc6 Ne2 cxd4 cxd4 f6|f6e5
+# Caro-Kann Defense
+Bishop out, then e6|Black gets the light bishop outside the pawns before playing e6. That’s the point of the opening.|e4 c6 d4 d5 e5 Bf5|f5b1
+Break with c5|White’s pawn on d4 holds the chain together. Black hits it with c5.|e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5|c5d4
+Pile up on d4|The pawn, the knight and the queen all aim at d4.|e4 c6 d4 d5 e5 Bf5 f4 e6 Nf3 c5 c3 Nc6 Be2 Qb6|c5d4 c6d4 b6d4
+Keep the bishop safe|When White pushes the h or g-pawn at the bishop, Black needs a way out for it. Here h5 stops g4.|e4 c6 d4 d5 e5 Bf5 h4 h5|h5g4
+Watch b7|Once the bishop leaves home, b7 is alone. When the queen comes to b3, one calm move covers it.|e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 Qd7|b3b7 d7b7
+# Scandinavian Defense
+Open the center on move one|Black attacks e4 right away and takes back with the queen.|e4 d5 exd5 Qxd5|d5g2
+The queen steps to a5|When the knight attacks her, the queen goes to a5 and pins it to the king once d2 is empty.|e4 d5 exd5 Qxd5 Nc3 Qa5 d4|a5c3 c3e1
+A solid shell|Black plays c6, brings the bishop to f5, then e6. It’s like a Caro-Kann.|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5 Bc4 e6 Bd2 c6|c6d5 e6d5
+Don’t lose time|White develops by attacking the queen. After c6 she has a way back home, so she doesn’t get caught.|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2|a5c7 a5d8
+# Pirc Defense
+Let White build, then strike|Black develops behind the pawns, castles, and then hits the center with e5 or c5.|e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6|e7e5
+The bishop on g7|It presses on d4, so the push e5 or c5 has more force.|e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O Bg4|g4f3 b8c6
+Trade the light bishop|Bg4 removes the knight on f3, one of the defenders of d4.|e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O Bg4 Be3 Nc6|g4f3 c6d4
+Four pawns coming?|If White plays f4, Black answers quickly with c5 before the center rolls forward.|e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 c5|c5d4
+Don’t let e5 hurt|White’s push to e5 chases the knight. Black should be ready to trade on e5 or move the knight back.|e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O e5|e5f6 d6e5
+# Modern Defense
+Bishop first|Black puts the bishop on g7 and waits to see what White builds.|e4 g6 d4 Bg7|g7d4
+Queenside space|Black often plays a6 and b5 to gain room and fight for the light squares.|e4 g6 d4 Bg7 Nc3 d6 Be3 a6 Qd2 b5|b5b4
+Hit d4|With c5 or e5, Black attacks the pawn on d4 that the bishop already looks at.|e4 g6 d4 Bg7 Nf3 d6 Bc4 Nf6 Qe2 O-O O-O|c7c5 e7e5
+Don’t get squeezed|White has more space. Black has to break in the center before all the pieces are cramped.|e4 g6 d4 Bg7 Nc3 d6 f4 Nf6 Nf3 O-O Bd3|e4e5
+# Alekhine Defense
+Invite the pawns|The knight attacks e4 and lets White chase it. The advanced pawns then become targets.|e4 Nf6 e5 Nd5 d4 d6|d6e5
+Pin the defender|Bg4 pins the knight on f3, which helps to hold e5.|e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4|g4f3 f3e5
+Undermine the big center|If White pushes four pawns, Black attacks them with pieces and breaks.|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4 dxe5 fxe5 Nc6 Be3 Bf5|c6d4 c6e5
+Mind the knight|The knight on b6 can end up out of play, and White’s a-pawn may chase it.|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 exd6 exd6|a2a4 b6c4
+# Philidor Defense
+Hold e5|The pawn on d6 keeps e5 safe. It’s solid, but it blocks the dark bishop.|e4 e5 Nf3 d6|d6e5
+Knights to f6 and d7|Black supports e5 with the knight on d7 and castles.|e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O|d7e5 f6e4
+Gain space with c6 and b5|Later, c6 takes d5 away from White’s pieces and prepares b5.|e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O Re1 c6 a4 b6|c6d5
+Watch f7|White’s bishop on c4 and knight on f3 can team up on f7. Black should castle before anything else.|e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7|c4f7 f3g5
+# Petrov's Defense
+Counterattack e4|Instead of guarding e5, Black attacks e4.|e4 e5 Nf3 Nf6|f6e4 f3e5
+First d6, then take|Black must chase the knight with d6 before taking on e4. Taking at once walks into Qe2.|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4|e4f2
+Support the knight|With d5, Black holds the knight on e4 and gets a share of the center.|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7|d5e4
+The knight can become a target|White attacks the knight on e4 with c4 and Re1. Black should castle and keep it well protected.|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7 Re1 Bg4|e1e4 d3e4 d5e4
+# Two Knights Defense
+Attack e4|The knight on f6 hits e4 and stops the queen from coming to h5.|e4 e5 Nf3 Nc6 Bc4 Nf6|f6e4 f6h5
+Answer Ng5 with d5|When the knight attacks f7, Black blocks the bishop with d5.|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5|d5c4 g5f7
+Then Na5|After the capture on d5, Na5 hits the bishop. Black gives a pawn for quick development.|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6|a5c4 c6b5
+Don’t take back on d5|Recapturing with the knight allows a strong sacrifice on f7 that drags Black’s king out.|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5|g5f7 c4d5
+Quiet positions|If White plays d3, Black develops with Be7 or Bc5, castles, and looks for d5.|e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O|d7d5
+# Berlin Defense
+Hit e4|Black ignores the pressure on c6 and attacks e4.|e4 e5 Nf3 Nc6 Bb5 Nf6|f6e4
+Take it|After White castles, Black can take on e4 and give the pawn back while developing.|e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6|d6b5
+The queenless middlegame|In the main line the queens come off early. Black has two bishops and a very solid position, but the king can’t castle.|e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8|c8e6
+Against d3|If White plays d3, Black puts the bishop on c5 and castles.|e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5|c5f2
+# Closed Ruy Lopez
+Chase the bishop|With a6 and b5, Black pushes the bishop back to b3 and gains space.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3|
+Hold e5|The pawn on d6 and the knight on c6 keep the center firm.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O|d6e5 c6e5
+Na5 and c5|The knight goes to a5 to hit the bishop, and the c-pawn follows to fight for d4.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5|c5d4 e5d4
+Watch f7 and f5|White’s pieces drift to the kingside. Black should not let a knight settle on f5 for free.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2|d2f1
+# Marshall Attack
+A pawn for the attack|Black gives the e-pawn with d5. White’s pieces are still at home on the queenside.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6|c6d5
+Point everything at the king|The bishop goes to d6 and the queen to h4.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6 d4 Bd6 Re1 Qh4|h4h2 d6h2
+Bishop to g4, rook to e8|Black keeps bringing pieces. The light squares around White’s king are the target.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6 d4 Bd6 Re1 Qh4 g3 Qh3|c8g4 a8e8
+White can avoid it|White often plays a4 instead of c3 to keep the game quiet.|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 b4|a4b5
+# Queen's Gambit Declined
+A firm center|The pawns on d5 and e6 are hard to break. Black develops behind them and castles.|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7|e6d5 f6d5
+Free the game with c5|Black’s main break is c5, trading pawns and opening the c-file.|d4 d5 c4 e6 Nf3 Nf6 Nc3 Be7 Bf4 O-O e3 c5|c5d4
+Free the light bishop|The bishop on c8 is blocked by e6. Black takes on c4 at the right time and plays b5 or b6.|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6|b6b7 c8b7
+Trades help Black|White has more space. The jump to e4 trades pieces and eases the pressure.|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 Ne4|e4c3 e7h4
+Expect the minority attack|After a trade on d5, White prepares to run the b-pawn to b5 and weaken c6. Black looks for play on the kingside.|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 O-O Qc2 Nbd7 Nf3 Re8 O-O Nf8|f6e4
+# Queen's Gambit Accepted
+Take, don’t cling|Black takes on c4 but doesn’t fight to keep the pawn. The time is used to develop.|d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4|c4e6
+Hit d4 with c5|Once the pieces are ready, c5 attacks White’s center.|d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5|c5d4
+Gain space with a6 and b5|Black chases the bishop away from c4, and Black’s own bishop gets a good diagonal from b7.|d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6 Bb3 b5|c8b7
+Meet e4 quickly|If White takes the whole center with e4, Black hits it at once with e5 or Nf6.|d4 d5 c4 dxc4 e4 e5|e5d4
+# Slav Defense
+The wall|Pawns on d5 and c6 hold the center, and the light bishop stays free.|d4 d5 c4 c6|c6d5 c8f5
+Take c4 at the right time|Black waits until White’s knights are out. Then White can’t win the pawn back quickly.|d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4|b7b5
+Give the pawn back for time|If White stops b5 with a4, Black lets the pawn go and brings the bishop to f5.|d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 a4 Bf5|f5e4
+Pin with Bb4|The bishop on b4 pins the knight on c3 and helps to control e4.|d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4|b4c3 f5e4 f6e4
+Watch b7|After the bishop leaves c8, White’s queen can come to b3. Stepping back with the bishop is fine.|d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 Bc8|b3b7 c8b7
+# Tarrasch Defense
+Free pieces for a lone pawn|Black accepts a single pawn on d5. In return the pieces get open lines.|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6|c5d4 c6d4
+Active squares|Bishop to e7, knight to f6, castle, and often a rook to e8.|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O|f8e8
+Jump to e4 or push d4|The pawn on d5 supports a knight on e4. If Black gets d4 in safely, the weakness is gone.|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O Bg5 cxd4 Nxd4 h6 Be3 Re8|f6e4 d5e4
+White wants to block|White tries to put a knight on d4, right in front of the pawn, and then attack d5.|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O Bg5 cxd4 Nxd4|g2d5 c3d5
+# Albin Countergambit
+The wedge on d4|Black gives a pawn, and the pawn on d4 cramps White’s position.|d4 d5 c4 e5 dxe5 d4|d4c3 d4e3
+Attack e5, castle long|Black plays Nc6, develops the light bishop and often castles long. The rook then supports the d-pawn.|d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Be6|c6e5 e6c4
+The e3 trap|If White plays e3 carelessly, a check on b4 comes with a nasty point: after Bd2, Black takes on e3.|d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3|e3f2 e3d2
+White’s safe plan|White plays g3 and Bg2, castles, and gives back the pawn if needed. The bishop makes castling long risky.|d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4 Bg2 Qd7 O-O O-O-O|b2b4 d1a4
+# King's Indian Defense
+Let White build, then hit it|The same setup every time: bishop to g7, pawn to d6, castle. Then strike with e5.|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5|e5d4
+The pawn storm|When White closes the center with d5, Black frees the f-pawn and rolls at the king.|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5|f5f4 f5e4
+Why c5 is often best|If White hasn’t put a pawn on d5 yet, c5 attacks d4, which the bishop on g7 already looks at. If White pushes d5, the bishop’s diagonal opens.|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5|c5d4
+The pawn on e5 isn’t hanging|If White trades and grabs it, the knight takes e4 and the bishop on g7 wakes up.|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8 Nxe5 Nxe4|g7e5 e4c3
+Watch the queenside|While Black attacks the king, White pushes c5. Black slows it down with a5.|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 d5 a5|c4c5 a5b4
+# Grünfeld Defense
+Let White have the center|Black trades on d5 and c3, and White gets a big pawn center.|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3|c3d4 e4e5
+Then attack d4|The bishop on g7, the c-pawn and the knight on c6 all hit d4.|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Be3 Nc6|g7d4 c5d4 c6d4
+Queen to a5|The queen attacks c3, the pawn that holds the center.|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Be3 Qa5|a5c3
+Don’t let the d-pawn run|If White’s center holds, the pawn on d4 can become a strong passed pawn. Black must keep the pressure on.|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4 c5 Ne2 Nc6 Be3 O-O|d4d5 g7d4
+# Nimzo-Indian Defense
+Pin the knight|The bishop on b4 pins the knight on c3, so White can’t easily play e4.|d4 Nf6 c4 e6 Nc3 Bb4|b4c3 f6e4
+Damage the pawns|Black is happy to trade on c3 when it doubles White’s pawns. The pawn on c4 then becomes a target.|d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 c5 Nf3 Nc6 O-O Bxc3 bxc3 d6|c6a5
+Control e4|Black fights for e4 with the knight and with b6 and Bb7, or with d5.|d4 Nf6 c4 e6 Nc3 Bb4 e3 b6 Bd3 Bb7|b7e4 f6e4
+Bishops against structure|White gets two bishops. Black keeps the center closed, where knights are better.|d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3 c5 e3 Nc6 Bd3 d6|e6e5 c6a5
+# Queen's Indian Defense
+The bishop on b7|Black controls e4 from far away with the bishop and the knight.|d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2|b7e4 f6e4
+Attack c4|With Ba6, Black attacks c4 and makes White find a way to guard it.|d4 Nf6 c4 e6 Nf3 b6 g3 Ba6|a6c4
+Knight to e4|After castling, the jump to e4 trades pieces, which suits Black’s smaller space.|d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7 O-O O-O Nc3 Ne4|e4c3
+Don’t give White d5 for free|If White gets d5 in, the bishop on b7 is shut out. Black keeps enough control of d5.|d4 Nf6 c4 e6 Nf3 b6 a3 Bb7 Nc3 d5|e6d5 f6d5 b7d5
+# Bogo-Indian Defense
+A useful check|The check on b4 lets Black trade a bishop and castle quickly.|d4 Nf6 c4 e6 Nf3 Bb4+ Bd2|b4d2
+Pawns on dark squares|After the dark bishops come off, Black puts pawns on d6 and e5, since there’s no dark bishop left for them to block.|d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Bxd2+ Qxd2 O-O Nc3 d6|e6e5
+Or hold the bishop|Black can guard the bishop with a5 or Qe7 and take on d2 later.|d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Qe7|e7b4
+White has more space|White gets a bigger share of the center. Black needs e5 or c5 in time.|d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3 Bxd2+ Bxd2 Bb7|b7e4
+# Modern Benoni
+Pawns on opposite sides|Black gets three queenside pawns against two. White gets more pawns in the center.|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6|b7b5
+The bishop on g7|With the center open on the dark squares, the bishop on g7 is Black’s best piece.|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 Nf3 g6 e4 Bg7 Be2 O-O O-O Re8|g7f6 e8e4
+Push b5|Black prepares b5 with a6. White usually stops it with a4.|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 Nf3 g6 e4 Bg7 Be2 O-O O-O Re8 Nd2 Nbd7 a4|a7a6 a4b5
+Watch d6 and e5|White aims at d6 and wants to push e5. Black puts pressure on e4 to stop it.|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8 Nd2|e8e4
+# Benko Gambit
+A pawn for two open files|Black gives the b-pawn. The rooks get the a and b-files against White’s queenside.|d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6|a6e2
+The long diagonal|The bishop goes to g7 and looks at the queenside, too.|d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6 Nc3 d6 e4 Bxf1 Kxf1 g6 g3 Bg7|a8a2
+Pressure that lasts|Black isn’t rushing. Queens can come off and the open files still bother White.|d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6 Nc3 d6 e4 Bxf1 Kxf1 g6 g3 Bg7 Kg2 O-O Nf3 Nbd7 Re1 Qa5|a5c3 f8b8
+White can decline|White can leave the pawn, or give it back to finish development.|d4 Nf6 c4 c5 d5 b5 Nf3|b5c4
+# Budapest Gambit
+Win the pawn back|The knight jumps to g4 and attacks e5. With Nc6 and Qe7, Black usually gets the pawn back.|d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7|g4e5 c6e5 e7e5
+The f2 threat|With the bishop on c5 and the knight on g4, Black attacks f2 twice. White answers with e3.|d4 Nf6 c4 e5 dxe5 Ng4 Nf3 Bc5 e3|c5f2 g4f2
+A famous trap|If White takes the bishop on b4 with the a-pawn too early, Black’s knight gives checkmate on d3.|d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#|d3e1
+White’s calm answer|White can give the pawn back and enjoy more space and easy development.|d4 Nf6 c4 e5 dxe5 Ng4 Nf3 Bc5 e3 Nc6 Be2 Ngxe5|f3e5 e5c4
+# Dutch Defense
+Control e4|The f-pawn stops White from playing e4 easily.|d4 f5 g3 Nf6 Bg2|f5e4 f6e4
+Attack on the kingside|Black moves the queen to h5 through e8, and the pawns can follow.|d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6 Nc3 Qe8|e8h5
+Break with e5|With d6 and then e5, Black opens lines for the bishop on c8.|d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O c4 d6 Nc3 Qe8|e7e5
+Or build a wall|Pawns on d5, e6 and f5 hold e4 for a knight, but leave a hole on e5.|d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6|f6e4 f3e5
+Black’s own king|The f-pawn’s move weakens Black’s king. Early on, watch for a queen check on h5. Here the pawn on g6 guards that square.|d4 f5 Bg5 g6|g6h5
+# Accelerated Dragon
+Why g6 comes so early|Black skips d6, so the bishop reaches g7 a move sooner. It aims at d4 together with the knight on c6.|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7|g7d4 c6d4
+Play d5 in one jump|The d-pawn is still at home, so it can go two squares at once. When d5 works, Black has no problems left.|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Be2 O-O O-O d5|d5e4
+Queen to b6|The queen attacks b2 and adds pressure on d4. It’s strongest when White spends a move on f3.|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O f3 Qb6|b6b2 b6d4
+Trade against the c4 clamp|Pawns on c4 and e4 take space. Trading a pair of knights gives Black’s pieces room.|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Nf6 Nc3 d6 Be2 Nxd4 Qxd4 Bg7|g7f6
+Watch f7|If White plays Bc4 early and jumps to g5, Black blocks the bishop with e6 and keeps developing.|e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6|e6d5 g5f7

@@ -1,4 +1,4 @@
-# Postmortem
+# Hindsight
 
 A free chess game reviewer that runs entirely in your browser. It grades every move with Stockfish, explains mistakes, and turns them into practice. Link a Chess.com username to load that player's public rapid games, or paste a PGN.
 
@@ -29,4 +29,4 @@ Settings has **Sync my devices**. It stores your data on a `postmortem-sync` bra
 | ONNX Runtime Web, which runs Maia | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | Schibsted Grotesk font | [Google Fonts](https://fonts.google.com/specimen/Schibsted+Grotesk) | OFL 1.1 |
 
-Because it includes Stockfish, Postmortem as a whole is released under the [GPL-3.0](LICENSE).
+Because it includes Stockfish, Hindsight as a whole is released under the [GPL-3.0](LICENSE).
