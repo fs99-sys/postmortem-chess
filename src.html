@@ -30,7 +30,7 @@ body.trn :is(#acc,#graph,#keys,#clk,#moves,#online,#sum,#prog,#stat,#nav [data-n
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 main{max-width:1400px;margin:auto;padding:18px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,max(400px,min(56%,calc(100dvh - 176px)))) minmax(0,1fr);gap:24px}
 .name{display:flex;justify-content:space-between;gap:8px;font-weight:700;padding:4px 0 4px 42px}
-.name>span{display:flex;align-items:baseline}.name .nn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.name .mk,.name small{flex:none}.name small b{color:var(--ink);font-weight:700}.name b{font-weight:800;white-space:nowrap}.name small{color:var(--soft);font-weight:500;font-size:14px;margin-left:6px;white-space:nowrap}
+.name>span{display:flex;align-items:baseline;min-width:0}.name>b{flex:none}.name .nn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.name .mk,.name small{flex:none}.name small b{color:var(--ink);font-weight:700}.name b{font-weight:800;white-space:nowrap}.name small{color:var(--soft);font-weight:500;font-size:14px;margin-left:6px;white-space:nowrap}
 #play{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px}
 #bar{background:#333;border:1px solid var(--edge);border-radius:4px;position:relative;overflow:hidden}
 #bar i{position:absolute;left:0;right:0;bottom:0;background:#fff;transition:height .25s}
@@ -152,7 +152,7 @@ body.trn{background:#1f1d1a}body.trn #side{background:none;border:0}body.trn :is
 <div id="keys"></div>
 <div id="clk" hidden></div></section>
 <section id="sum"><div><h2>Move grades</h2><table id="grades"></table></div>
-<details><summary>How the grading works</summary><p>Similar positions come from the free Lichess puzzle database. Win rates, your opponent’s replies and their slips in opening practice come from Lichess’s rated games between players rated 1000 to 2000, without bullet. Players near 1500 count the most, which is about 1000 rapid on Chess.com. Your own win rates come from the rapid games in your list.</p><p>Every position gets a first look. Anything that might be an error, a sacrifice or a great move is then searched deeper, with your move and the best move compared from the same position. On Standard and Deep, moves close to the line between two grades get a third look, and the closest ones a fourth. Quick takes seconds, Standard a minute or two, and Deep is slower and the most accurate. A move is graded on the winning chances it gave away: over 5 points is an inaccuracy, 10 a mistake, 20 a blunder. In lopsided games, giving away more material still counts.</p><p>The numbered arrows are the engine’s best moves in the position on the board. In known openings they all look the same, because several moves are equally playable. The white dashed arrow is what should have been played instead of the last move.</p><p>Opening moves count as book for as long as the game follows a line in the openings list. Book moves are never marked as errors.</p><p>A move is brilliant only if it offers real material and still works after the engine takes the piece.</p><p>Accuracy comes from the average winning chance given away per move, leaving out book and forced moves. The scale was fitted to real games, so scores should land near the ones you know, but they won’t match exactly. Running the same game again at the same strength gives the same result.</p><p>“Played like” estimates the Chess.com rapid rating that fits the moves in this one game. It never looks at the players’ real ratings. A single game says only so much, so treat it as a rough guide, especially far above or below 900.</p><p>🐟 next to a name means they played far above their rating in that game. 🚫 means Chess.com closed their account for cheating. Neither proves anything about one game.</p><p>The opening lines come from <a href="https://github.com/lichess-org/chess-openings">Lichess’s openings list</a>, which is in the public domain. The engine is <a href="https://github.com/nmrugg/stockfish.js">Stockfish 19 lite</a>, free software under the GPL v3, and games are analyzed on your device. This is an independent tool, not affiliated with Chess.com.</p></details></section>
+<details><summary>How the grading works</summary><p>Similar positions come from the free Lichess puzzle database. Win rates, your opponent’s replies and their slips in opening practice come from 9.5 million rated games on Lichess, without bullet. Players near your own rating count the most, and your rating is converted first, because the same player is rated higher on Lichess: 1000 rapid on Chess.com is about 1430 there. Without a linked account, they are for players around 1000. Your own win rates come from the rapid games in your list.</p><p>Every position gets a first look. Anything that might be an error, a sacrifice or a great move is then searched deeper, with your move and the best move compared from the same position. On Standard and Deep, moves close to the line between two grades get a third look, and the closest ones a fourth. Quick takes seconds, Standard a minute or two, and Deep is slower and the most accurate. A move is graded on the winning chances it gave away: over 5 points is an inaccuracy, 10 a mistake, 20 a blunder. In lopsided games, giving away more material still counts.</p><p>The numbered arrows are the engine’s best moves in the position on the board. In known openings they all look the same, because several moves are equally playable. The white dashed arrow is what should have been played instead of the last move.</p><p>Opening moves count as book for as long as the game follows a line in the openings list. Book moves are never marked as errors.</p><p>A move is brilliant only if it offers real material and still works after the engine takes the piece.</p><p>Accuracy comes from the average winning chance given away per move, leaving out book and forced moves. The scale was fitted to real games, so scores should land near the ones you know, but they won’t match exactly. Running the same game again at the same strength gives the same result.</p><p>“Played like” estimates the Chess.com rapid rating that fits the moves in this one game. One game says only so much, so it is read against the player’s own rating: playing the way their level usually does gives that rating, and playing better or worse moves it up or down. In a game without ratings, like the sample, it could be anyone from a beginner to a master, and the moves alone decide.</p><p>🐟 next to a name means they played far above their rating in that game. 🚫 means Chess.com closed their account for cheating. Neither proves anything about one game.</p><p>The opening lines come from <a href="https://github.com/lichess-org/chess-openings">Lichess’s openings list</a>, which is in the public domain. The engine is <a href="https://github.com/nmrugg/stockfish.js">Stockfish 19 lite</a>, free software under the GPL v3, and games are analyzed on your device. This is an independent tool, not affiliated with Chess.com.</p></details></section>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><h2 tabindex="-1" autofocus id="dh">Review a game</h2>
 <div id="m20"><h3>Your latest games</h3><div id="rec"></div><div class="row" style="margin-top:14px"><button id="rall">All my games</button><button id="m20b" class="go"></button><button id="m20d" hidden></button></div><p id="m20t" class="hint" style="margin:8px 0 0"></p></div>
@@ -194,7 +194,7 @@ body.trn{background:#1f1d1a}body.trn #side{background:none;border:0}body.trn :is
 <h2>Backup</h2><p style="margin:0 0 10px;color:var(--soft);font-size:14px">Your reviews, mistakes, progress, opening scores, linked account and settings live in this browser. Save them to a file to keep an extra copy. The file also holds the moves of your latest rapid games.</p>
 <div class="row"><button id="bsave">Save my data to a file</button><label class="file">Restore from a file<input type="file" id="bload" accept=".json,application/json"></label></div><p id="home" hidden style="margin:12px 0 0;color:var(--soft);font-size:14px">To keep Hindsight as an app, open the browser’s Share menu and choose Add to Home Screen. Then it opens full screen, works offline and keeps its data. Do that first and restore your backup inside the app, because it keeps its data apart from the browser’s.</p><p id="bmsg" role="status" style="margin:6px 0 16px;color:var(--soft);font-size:14px"></p>
 <div id="offs" hidden><h2>Explanations marked as off</h2><p id="offn" class="hint" style="margin:0 0 10px"></p><div class="row" style="margin-bottom:16px"><button id="offc">Clear the list</button></div></div>
-<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.10</p></dialog>
+<div class="row"><button class="go" id="sok">Done</button><button id="sreset">Reset settings</button></div><p id="ver">v0.11</p></dialog>
 <!--ENGINE-->
 <!--OPENINGS-->
 <!--PUZZLES-->
@@ -389,10 +389,18 @@ async function verify(i,x=g,D=+$('depth').value,b,on=()=>x===g){const LOOK=LOOKS
 // Accuracy falls with the average winning chance given away per move. Book and forced moves say nothing about how well someone played, so they are left out.
 // The scale and the cap of 30 per move were fitted to the accuracies Chess.com published for a set of real games by club players.
 // "Played like" rating. The shape (how loss per contested move and engine agreement track rating) was fitted to 460 rated Lichess games;
-// the level was then set on 106 Chess.com rapid games. It never sees either player's real rating. Null when there is too little to judge.
+// the level was then set on 106 Chess.com rapid games. Null when there is too little to judge.
+// One game says little: over 917 rated sides the formula moves only a third of a point (own) for each point of real rating, give or take 253 (sd), and is right on its own at 875 only.
+// So it is read against the player's rating: playing the way their level usually does gives back that rating, at any level. Without a rating, everyone from 400 to 2800 is taken as equally likely.
 // Stockfish 19 finds slightly more wrong with the same moves than 17 did, so each engine has its own level (c) and accuracy scale (a). Reviews keep the one they were made with.
-const PLAYED={c:1491,loss:-486.2,best:522.7,min:12,a:.082},PLAYED17={...PLAYED,c:1416.2,a:.09},cal=()=>/ 17$/.test(g.eng||'')?PLAYED17:PLAYED;
-function playedLike(t){const M=[];g.m.forEach((m,i)=>{if(g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book')M.push([m,mine(g.ev[i][0],t)])});
+const PLAYED={c:1491,loss:-486.2,best:522.7,min:12,a:.082,own:.338,at:875,sd:253},PLAYED17={...PLAYED,c:1416.2,a:.09},cal=()=>/ 17$/.test(g.eng||'')?PLAYED17:PLAYED;
+// The same player on both sites, from ChessGoals' July 2026 survey (rapid): 800 is 1280 there, 1500 is 1795, 2000 is 2170.
+const toLichess=r=>1430+.742*(r-1000),toChessCom=r=>1000+(r-1430)/.742;
+const ratingOf=t=>{const r=+g.h[t==='w'?'WhiteElo':'BlackElo'];return r>0?/lichess/i.test(g.h.Site||'')?toChessCom(r):r:0};
+const against=(e,r)=>Math.round(Math.max(100,e+(1-PLAYED.own)*(r-PLAYED.at))/50)*50;
+function playedLike(t){const e=movesAlone(t),r=ratingOf(t);if(e===null||r)return e===null?null:against(e,r);
+ let a=0,b=0;for(let x=400;x<=2800;x+=50){const p=Math.exp(-(((e-PLAYED.at-PLAYED.own*(x-PLAYED.at))/PLAYED.sd)**2)/2);a+=p*x;b+=p}return Math.round(a/b/50)*50}
+function movesAlone(t){const M=[];g.m.forEach((m,i)=>{if(g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book')M.push([m,mine(g.ev[i][0],t)])});
  const open=M.filter(([,w])=>w>=10&&w<=90);if(M.length<PLAYED.min||open.length<5)return null;
  const loss=open.reduce((a,[m])=>a+Math.min(30,m.loss),0)/open.length,best=M.filter(([m])=>m.best).length/M.length;
  return Math.round(Math.max(100,cal().c+PLAYED.loss*Math.log(loss+.7)+PLAYED.best*best)/50)*50}
@@ -606,9 +614,11 @@ const slim=l=>l&&{...l,pv:l.pv.slice(0,13)};
 // Rating, accuracy and the fish for each reviewed rapid game of the linked player. They stay when the full review is deleted.
 let form={};try{form=JSON.parse(localStorage.pmForm||'{}')}catch{}
 function noteForm(x=g){const u=me.toLowerCase(),c=!u?'':x.h.White?.toLowerCase()===u?'w':x.h.Black?.toLowerCase()===u?'b':'',tc=/^(\d+)(?:\+(\d+))?$/.exec(x.h.TimeControl||'');if(!c||!tc||+tc[1]+40*(tc[2]||0)<600)return;
- const e=within(x,()=>playedLike(c)),k=hash(x.pgn);const a=within(x,()=>accuracy(c));if(!e)return;const f=within(x,()=>odd(c==='w'?'b':'w'));form[k]={u,e,...(a>=0?{a:Math.round(a*10)/10}:{}),...(f?{f:1}:{}),d:`${x.h.UTCDate||x.h.Date||''} ${x.h.UTCTime||''}`};
+ const e=within(x,()=>playedLike(c)),k=hash(x.pgn);const a=within(x,()=>accuracy(c));if(!e)return;const f=within(x,()=>odd(c==='w'?'b':'w'));form[k]={u,e,v:1,...(a>=0?{a:Math.round(a*10)/10}:{}),...(f?{f:1}:{}),d:`${x.h.UTCDate||x.h.Date||''} ${x.h.UTCTime||''}`};
  for(const x of Object.keys(form).sort((a,b)=>form[a].d<form[b].d?1:-1).slice(300))delete form[x];try{localStorage.pmForm=JSON.stringify(form)}catch{}list()}
-function formText(){const u=me.toLowerCase(),L=Object.entries(form).filter(([,x])=>x.u===u).sort(([,a],[,b])=>a.d<b.d?1:-1).slice(0,20).map(([k,x])=>({k,...x})),n=L.length;if(!me)return'';
+// Ratings noted before version 0.11 left the player's own rating out (no v).
+function freshen(){let n=0;for(const z of games){const e=form[keyOf(z)];if(!e||e.v||e.u!==me.toLowerCase())continue;const r=(z.white.username.toLowerCase()===e.u?z.white:z.black).rating;if(r){e.e=against(e.e,r);e.v=1;n++}}if(n)try{localStorage.pmForm=JSON.stringify(form)}catch{}}
+function formText(){freshen();const u=me.toLowerCase(),L=Object.entries(form).filter(([,x])=>x.u===u).sort(([,a],[,b])=>a.d<b.d?1:-1).slice(0,20).map(([k,x])=>({k,...x})),n=L.length;if(!me)return'';
  // Ratings noted before accuracy was kept with them take it from the review itself.
  if(L.some(x=>x.a===undefined)){const R=new Map(recent().map(z=>[keyOf(z),z.white.username.toLowerCase()===u?0:1]));for(const x of L)x.a??=saved[x.k]?.acc?.[R.get(x.k)]}
  const acc=L.every(x=>x.a>=0)?Math.round(L.reduce((s,x)=>s+x.a,0)/n):null;
@@ -977,12 +987,15 @@ function endMark(p){if(p?.toLowerCase()!=='k')return'';const e=ending(C.white(p)
 const curEv=()=>side.length?side[side.length-1].ev:g.ev[ply];
 const draw=()=>{maiaTend();paint()};
 // The bar follows what is on the board, including each step of a played-out explanation. While a step is still being searched it holds the last known score.
-function bar(){let l,hide=false;
+// The value of the position on the board. While it isn’t known yet, the bar stays where it was: it never falls back to 50/50.
+let barWas={};
+function bar(){let l;const T=trn,asking=!walk&&(T?T.open:!!prac&&!prac.shown&&!prac.solved);
  if(walk){for(let i=walk.at;i>=0&&!l;i--)l=walk.fr[i].ev?.[0]}
- else if(trn?.play)l=trn.now?.[0];
- else if(trn){if(trn.show||trn.done||trn.finding)l=trn.p?.ev?.[0]}
- else{hide=!!prac&&!prac.shown&&!side.length;if(!hide)l=curEv()?.[0]}
- const w=l?chance(l):50,b=$('bar').lastChild;$('bar').className=flip?'flip':'';$('bar').firstChild.style.height=w+'%';b.className=w<50?'k':'';b.textContent=show(l).replace(/^[+-]/,'');$('bar').title=l?show(l):''}
+ else if(T?.play)l=T.now?.[0];
+ else if(T)l=T.run?null:T.ask?.l||T.p?.ev?.[0];
+ else l=curEv()?.[0];
+ if(barWas.of!==(T||g))barWas={of:T||g};l=barWas.l=l||barWas.l;
+ const w=l?chance(l):50,b=$('bar').lastChild;$('bar').className=flip?'flip':'';$('bar').firstChild.style.height=w+'%';b.className=w<50?'k':'';const n=asking&&l?.mate!==undefined?'':show(l);b.textContent=n.replace(/^[+-]/,'');$('bar').title=n}
 async function scoreWalk(){const W=walk;for(const f of W.fr){if(!f.ev){const l=await think(f.s,{t:trn?1:0,first:1,k:1});if(walk!==W)return;if(l[0])f.ev=l}if(walk===W)bar()}}
 function paint(){document.body.classList.toggle('trn',!!trn);tabs();const s=cur(),ev=trn?(trn.show?trn.p.ev:null):curEv(),mv=walk?walk.fr[walk.at].m:trn?trn.last:side.length?side[side.length-1].m:ply?g.m[ply-1].m:null,cls=walk?null:trn?trn.cls:!side.length&&!prac&&ply?g.m[ply-1].k:null;
  const to=sel<0?[]:C.legal(s).filter(m=>m.f===sel).map(m=>m.t),foc=document.activeElement?.dataset?.q;
@@ -1068,7 +1081,7 @@ function promoUI(s){const P=$('promo');if(promo&&promo.s!==s)promo=null;P.hidden
 $('promo').onclick=e=>{const k=e.target.closest('[data-p]')?.dataset.p,q=promo;if(!k||!q)return;promo=null;tryMove(q.f,q.t,k)};
 function tryMove(f,t,p){if(walk)return false;const s=cur(),L=C.legal(s).filter(m=>m.f===f&&m.t===t);if(!p&&L[0]?.p&&!(trn&&!trn.open)){promo={f,t,s};sel=-1;draw();$('promo').querySelector('[data-p=q]').focus({focusVisible:false});return true}const m=L.find(m=>!m.p||m.p===p);if(!m)return false;promo=null;sel=-1;if(trn){trnMove(m);return true}
  if(prac){if(prac.shown||prac.wait||prac.solved||prac.run||prac.done)return true;const i=prac.list[prac.at],p=prac,san=C.san(s,m),n=C.make(s,m);side=[{s:n,m,san}];p.wait=true;p.hq=null;p.msg=`Checking ${san}…`;draw();
-  think(n,{first:1}).then(l=>{if(prac!==p||p.list[p.at]!==i)return;p.wait=false;const a=g.ev[i][0],best=a.pv[0]===C.uci(m),loss=best||!l[0]?0:given(a,l[0],s.t);
+  think(n,{first:1}).then(l=>{if(prac!==p||p.list[p.at]!==i)return;p.wait=false;const a=g.ev[i][0],best=a.pv[0]===C.uci(m);side[0].ev=l[0]?l:[{...a,pv:a.pv.slice(1)}];const loss=best||!l[0]?0:given(a,l[0],s.t);
    const bk=isBook(s,m)&&loss<=8;if(loss<=1||bk){p.solved=true;p.line=best?null:[C.uci(m),...(l[0]?.pv||[])];p.right++;noteFixed(fixKey(i));p.msg=`${san} is right${because(s,m,best?a:{...l[0],pv:p.line},tookAt(i))}.${best?' It’s the engine’s first choice.':bk?' It’s a book move.':''}${baitNote(s,m)}`;draw();
     return}
    slide={m,back:true};side=[];const z=l[0]?.pv[0]&&C.from(n,l[0].pv[0]);p.msg=(p.guess&&C.uci(m)===C.uci(g.m[i].m)?'That’s the move you played in the game. ':'')+(loss<=5?`${san} is a ${loss<=2?'great':'good'} move and it works, but there’s a better one. Try to find it.`:`${san} gives up ${Math.round(loss)} points of winning chances. ${z?caption(n,z)+' ':''}Try again.`);draw()});return true}
@@ -1179,9 +1192,9 @@ function clockOf(t){const S=startClock(g.h),I=g.m.map((m,i)=>i).filter(i=>g.s[i]
 // An opponent who plays far above their rating. Of 848 ordinary Lichess players measured the same way, 1 met all of this. It never proves anything.
 // A strong player is often winning early, so only a few of the moves have to come from an open position.
 // With q it is the looser version for a Quick look, which only decides whether a full review is worth it.
-function odd(t,q){const e=playedLike(t),R=+g.h[t==='w'?'WhiteElo':'BlackElo'],M=g.m.filter((m,i)=>g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book'),O=g.m.filter((m,i)=>g.s[i].t===t&&M.includes(m)&&Math.abs(mine(g.ev[i][0],t)-50)<=40);if(!e||!R||M.length<20||O.length<(q?5:8))return null;
+function odd(t,q){const e=movesAlone(t),R=+g.h[t==='w'?'WhiteElo':'BlackElo'],M=g.m.filter((m,i)=>g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book'),O=g.m.filter((m,i)=>g.s[i].t===t&&M.includes(m)&&Math.abs(mine(g.ev[i][0],t)-50)<=40);if(!e||!R||M.length<20||O.length<(q?5:8))return null;
  const n=M.filter(m=>m.best).length,loss=O.reduce((a,m)=>a+Math.min(30,m.loss),0)/O.length;if(e-R<(q?400:600)||n/M.length<(q?.4:.6)||loss>=(q?3:2))return null;
- const T=M.map(m=>m.spent).filter(x=>x!==undefined),mean=T.reduce((a,b)=>a+b,0)/T.length,cv=T.length>14?Math.sqrt(T.reduce((a,b)=>a+(b-mean)**2,0)/T.length)/mean:9;return{e,R,n,of:M.length,even:cv<.5,mean:Math.round(mean)}}
+ const T=M.map(m=>m.spent).filter(x=>x!==undefined),mean=T.reduce((a,b)=>a+b,0)/T.length,cv=T.length>14?Math.sqrt(T.reduce((a,b)=>a+(b-mean)**2,0)/T.length)/mean:9;return{e:playedLike(t),R,n,of:M.length,even:cv<.5,mean:Math.round(mean)}}
 // Works through the saved reviews in small steps, so nothing stutters.
 async function scanOdd(){let f=0,w=0;const u=me.toLowerCase();for(const z of [...games]){const k=keyOf(z),c=saved[k];if(!c||oddCache[k]?.at===c.at)continue;const o=oddGame(z),e=form[k];if(o)f++;
   // Games reviewed before these were kept get them now, while the review is still here.
@@ -1379,7 +1392,7 @@ function findOpen(x,go=0){const loose=go===2,part=l=>l.n.split(': ').pop();const
 $('ofind').oninput=()=>{openDlg();$('olist').scrollTop=0};$('ofind').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if($('ofind').value.trim())$('olist').querySelector('button')?.click()}};
 function openDlg(){$('slipt').textContent={n:'Your opponent won’t ever slip up.',s:'Your opponent slips up in about 1 in 5 positions.',o:'Your opponent slips up in about 1 in 2 positions.'}[ofil.s||'s'];for(const b of $('odlg').querySelectorAll('.pick button')){const d=b.dataset;b.setAttribute('aria-pressed',d.o?d.o===(ofil.o||'u'):d.m?d.m===(ofil.m||'p'):d.s?d.s===(ofil.s||'s'):d.c===ofil.c);if(d.m)b.textContent=d.m==='p'?`${ofil.c==='w'?'White':'Black'} openings`:`Against ${ofil.c==='w'?'Black':'White'}’s`}
  const q=$('ofind').value.trim(),here=o=>o.c===ofil.c&&!!o.vs===(ofil.m==='f');
- const Y=ownRates();$('olist').innerHTML=order(q?findOpen(q).sort((x,y)=>x.k-y.k||here(y.o)-here(x.o)):OPEN.filter(here).map(o=>({o}))).map(({o,via})=>{const z=ostat[o.n],r=winRate(o),y=Y[o.c+o.i%OWN.length];let s='';o.mv.forEach((m,i)=>s+=(i%2?'':i/2+1+'. ')+m+' ');return`<button data-k="${o.i}"><b>${o.n}</b><small>${q?o.c==='w'?'White':'Black':z?`${z[0]} of ${z[1]} right`:''}</small><small class="mv">${via?`Includes the ${esc(via)}`:s}</small>${r?`<small class="mv">Your level: <b>${r.w.toFixed(0)}% wins</b>, ${r.d.toFixed(0)}% draws, ${r.n.toLocaleString('en-US')} games</small>`:''}${y?`<small class="mv">You: <b>${(100*y.w/y.n).toFixed(0)}% wins</b>, ${(100*y.d/y.n).toFixed(0)}% draws, ${y.n} game${y.n===1?'':'s'}</small>`:''}</button>`}).join('')||`<p>No opening matches “${esc(q)}”.</p>`}
+ const Y=ownRates(),linked=!!(me&&recent().length);$('olist').innerHTML=order(q?findOpen(q).sort((x,y)=>x.k-y.k||here(y.o)-here(x.o)):OPEN.filter(here).map(o=>({o}))).map(({o,via})=>{const z=ostat[o.n],r=winRate(o),y=Y[o.c+o.i%OWN.length];let s='';o.mv.forEach((m,i)=>s+=(i%2?'':i/2+1+'. ')+m+' ');return`<button data-k="${o.i}"><b>${o.n}</b><small>${q?o.c==='w'?'White':'Black':z?`${z[0]} of ${z[1]} right`:''}</small><small class="mv">${via?`Includes the ${esc(via)}`:s}</small>${r?`<small class="mv">${linked?'Your level':'Around 1000'}: <b>${r.w.toFixed(0)}% wins</b>, ${r.d.toFixed(0)}% draws, ${r.n.toLocaleString('en-US')} games</small>`:''}${y?`<small class="mv">You: <b>${(100*y.w/y.n).toFixed(0)}% wins</b>, ${(100*y.d/y.n).toFixed(0)}% draws, ${y.n} game${y.n===1?'':'s'}</small>`:''}</button>`}).join('')||`<p>No opening matches “${esc(q)}”.</p>`}
 const order=L=>(ofil.o||'u')==='u'?L:L.map(x=>[x,winRate(x.o)?.w??-1]).sort((a,b)=>ofil.o==='h'?b[1]-a[1]:a[1]-b[1]).map(x=>x[0]);
 // The window: what goes wrong most in your rapid games.
 const GRP={a:'What your opponent can do',m:'Chances you miss',o:'Slower mistakes'},grpOf=k=>k[1]==='-'?k[0]:'o';
@@ -1444,14 +1457,21 @@ function dayDone(T){const D=T.day,g=(k,x)=>D.n[k]?` ${x}: ${D.r[k]||0} of ${D.n[
 function learnStep(){const T=trn,san=T.o.mv[T.at];T.hint=T.hq=null;T.cls=null;T.open=false;if(!san){T.learnt=true;draw();return}
  if(T.s.t===T.me){T.open=true;draw();return}
  draw();later(()=>{const m=C.parse(T.s,san);if(!walk)slide={m};T.last=m;T.s=C.make(T.s,m);T.at++;learnStep()},T.at?450:700)}
-// What players near the owner's level do, counted from Lichess's rated games (engine/players.txt, made by engine/make/). Three kinds of line:
+// What players at the owner's level do, counted from Lichess's rated games (engine/players.txt, made by engine/make/). Three kinds of line:
 //  O|opening|games|White wins|draws (both in tenths of a percent), S|opening|share|moves (where the opening begins), and position|games|move:share:loss,...
 //  Shares are per mille of the moves played there; loss is what the move gives up in points of winning chances.
-let ppl;const people=()=>ppl??=(()=>{const O={},S={},P=new Map;for(const l of ($('ply')?.textContent||'').trim().split('\n')){const p=l.split('|');if(p[0]==='O')O[p[1]]={n:+p[2],w:p[3]/10,d:p[4]/10};else if(p[0]==='S')(S[p[1]]??=[]).push({x:+p[2],mv:p[3].split(' ')});else if(p[2])P.set(p[0],p)}return{O,S,P}})();
+//  All of that is for players around 1500 on Lichess. The last field holds the same for LEVELS without HOME: games,wins,draws;... for O, shares for S, and for a position one letter per level and move (the square root of its share).
+//  Your own level lies between two of them, so the two are mixed: nothing jumps when your rating moves a little.
+const LEVELS=[1100,1500,1900,2300],HOME=1;
+// Your newest rapid rating, on Lichess's scale. Without an account, 1000 on Chess.com.
+function myElo(){const z=me&&recent()[0],r=z&&(z.white.username.toLowerCase()===me.toLowerCase()?z.white:z.black).rating;return toLichess(r||1000)}
+function mix(at){const x=Math.max(0,Math.min(LEVELS.length-1,(myElo()-LEVELS[0])/400)),a=Math.min(LEVELS.length-2,Math.floor(x));return at(a)*(a+1-x)+at(a+1)*(x-a)}
+const slot=k=>k<HOME?k:k-1; // where a level stands in the last field
+let ppl;const people=()=>ppl??=(()=>{const O={},S={},P=new Map;for(const l of ($('ply')?.textContent||'').trim().split('\n')){const p=l.split('|');if(p[0]==='O')O[p[1]]=[[+p[2],+p[3],+p[4]],...(p[5]||'').split(';').map(x=>x.split(',').map(Number))];else if(p[0]==='S')(S[p[1]]??=[]).push({at:[+p[2],...(p[4]||'').split(',').map(Number)],mv:p[3].split(' ')});else if(p[2])P.set(p[0],p)}return{O,S,P}})();
 // A position can be reached with or without en passant being allowed, so a move that isn't legal this time is left out.
-const played=s=>{const p=people().P.get(hash(key(s)));return p?{n:+p[1],L:p[2].split(',').map(x=>{const[u,q,l]=x.split(':');return{u,q:q/10,l:+l}}).filter(x=>C.from(s,x.u))}:null};
+const played=s=>{const p=people().P.get(hash(key(s)));return p?{n:+p[1],L:p[2].split(',').map(x=>{const[u,q,l]=x.split(':');return{u,q:q/10,l:+l}}).map((x,i,L)=>p[3]?{...x,q:mix(k=>k===HOME?x.q:100*((p[3].charCodeAt(slot(k)*L.length+i)-35-(p[3].charCodeAt(slot(k)*L.length+i)>59))/87)**2)}:x).filter(x=>C.from(s,x.u))}:null};
 // Win rate of an opening for the side being practiced, or null without data.
-function winRate(o){const z=people().O[o.i%OWN.length];return z?{n:z.n,d:z.d,w:o.c==='w'?z.w:100-z.w-z.d}:null}
+function winRate(o){const z=people().O[o.i%OWN.length];if(!z)return null;const[n,w,d]=[0,1,2].map(i=>mix(k=>z[k===HOME?0:slot(k)+1][i]));return{n:Math.round(n),d:d/10,w:(o.c==='w'?w:1000-w-d)/10}}
 // One of L, as often as its share says.
 function byShare(L,q=x=>x.q){let z=Math.random()*L.reduce((a,x)=>a+q(x),0);return L.find(x=>(z-=q(x))<=0)||L[L.length-1]}
 const SOUND=5; // up to here a reply counts as sound; past it, as a slip (the same line as between Good and Inaccuracy)
@@ -1467,8 +1487,7 @@ function maiaTend(){const want=WEB&&look.maia&&trn&&(trn.day||trn.play&&!trn.mat
  const M=maia={w,ok:false,ask:new Map,n:0,late:0,seen:new Map},no=()=>{if(maia!==M)return;maiaNo='It could not load. Practice works without it, and tries again next time.';w.terminate();for(const f of M.ask.values())f(null);maia=null;maiaMark({});maiaText()};
  maiaMark({...maiaMem(),up:1});w.onerror=no;w.onmessage=({data:d})=>{if(d.ready){M.ok=true;maiaText()}else if(d.failed)no();else{const f=M.ask.get(d.id);M.ask.delete(d.id);f?.(d.p)}};maiaText()}
 document.addEventListener('visibilitychange',()=>{if(maia)maiaMark({...maiaMem(),up:document.hidden?0:1})});addEventListener('pagehide',()=>{if(maia)maiaMark({...maiaMem(),up:0})});
-// Chess.com ratings run about 400 below Lichess ones, which is what Maia knows.
-function maiaElo(){const z=me&&recent()[0],r=z&&(z.white.username.toLowerCase()===me.toLowerCase()?z.white:z.black).rating;return r?Math.max(800,Math.min(2200,r+400)):1400}
+const maiaElo=()=>Math.round(Math.max(800,Math.min(2200,myElo())));
 // What people play in the last position of H (the game so far), most likely first, in the same form as played(). What a move gives up is left out until weigh() asks the engine.
 async function predict(H){const M=maia,s=H[H.length-1],k=key(s);if(!M?.ok)return null;if(M.seen.has(k))return M.seen.get(k);const U=C.legal(s).map(C.uci),id=++M.n;if(!U.length)return null;
  const p=await new Promise(f=>{const t=setTimeout(()=>{if(M.ask.delete(id)){M.late++;f(null)}},4000);M.ask.set(id,x=>{clearTimeout(t);f(x)});M.w.postMessage({id,fens:H.slice(-8).map(C.fen),moves:U,elo:maiaElo()})});
@@ -1480,7 +1499,7 @@ async function choose(p,ok){if(!p.guess){const L=p.L.filter(ok);return L.length?
  const L=p.L.slice();while(L.length){const x=byShare(L);await weigh(p,x);if(ok(x))return x;L.splice(L.indexOf(x),1)}return null}
 // Plays the opening out the way people at this level do: the opponent's replies by how often they are played, your own side with good moves only.
 // With off, the last reply is one of the wrong moves people really make there. Null if this try led nowhere.
-async function realLine(T,off){const st=byShare(people().S[T.o.i%OWN.length],x=>x.x),path=[],opp=C.opp(T.me);let s=C.load(C.START),H=[s],name=T.o.nm||T.o.n,odd='',share=0,last=null,ok=null;for(const x of st.mv){const m=C.parse(s,x);path.push(m);H.push(s=C.make(s,m));name=opName(s)||name}
+async function realLine(T,off){const st=byShare(people().S[T.o.i%OWN.length],x=>mix(k=>x.at[k===HOME?0:slot(k)+1])),path=[],opp=C.opp(T.me);let s=C.load(C.START),H=[s],name=T.o.nm||T.o.n,odd='',share=0,last=null,ok=null;for(const x of st.mv){const m=C.parse(s,x);path.push(m);H.push(s=C.make(s,m));name=opName(s)||name}
  const from=st.mv.join()===T.o.mv.join()?st.mv.length:0,want=1+Math.floor(Math.random()*(maia?.ok?8:5)),cut=()=>ok={s,path:path.slice(),name,odd,share,from,last};
  for(let turn=0;turn<9;){const p=played(s)||await predict(H);if(!live(T))return null;if(s.t===T.me){if(last&&last.s&&(off?odd:turn>=want)&&!T.seen.has(key(s)))return cut();if(off?odd:last&&!T.seen.has(key(s)))cut();if(off&&odd||!p)break;
    const x=await choose(p,x=>x.l<=2||x.l<=4&&isBook(s,C.from(s,x.u)));if(!x||!live(T))break;const m=C.from(s,x.u);path.push(m);H.push(s=C.make(s,m));name=opName(s)||name;continue}
@@ -1695,7 +1714,7 @@ function trnMove(m){trn.ideas=false;if(trn.play)return trn.open&&playMove(m);if(
   if(ok){T.near=false;if(!T.fix&&!T.day&&!T.hinted)T.again=T.again.filter(x=>x.p!==P);if(P.own&&first&&!T.hinted)noteFixed(P.own.key);if(!best)findStop(s,m,{t:1});T.done=true;T.mine=best?null:{...l[0],pv:l[0].pv.length?l[0].pv:[u]};T.lines[u]=T.mine||a;trnGot(u);const more=T.finding;T.finding=false;T.cls=!best&&known?'book':solid?'good':'best';
    T.msg=more?`${san} works too.`:best?`${san} is the best move${known?', and a book move':because(s,m,a,pathTook(P))}.`:known?`${san} is a book move.${loss>6?' The engine isn’t a fan of it, though.':''}`:solid?`${san} is solid${because(s,m,T.mine,pathTook(P))}. ${C.san(s,C.from(s,a.pv[0]))} is a little stronger.`:`${san} is just as good as the best move${because(s,m,T.mine,pathTook(P))}.`;T.msg+=aside(P)+(more?'':thenPlay(s,T.mine||a));draw();return}
   T.cls=near?'good':loss>20?'blunder':loss>10?'mistake':'inaccuracy';const r=C.from(n,l[0].pv[1]||'');
-  T.msg=u===P.bad?`${P.own?`That’s the move you played in the game.`:`That’s the move that went wrong in the real game.`} ${P.hint||P.why||`It gives up ${Math.round(loss)} points of winning chances.`}`:near?T.finding?`${san} is a ${loss<=2?'great':'good'} move, but it isn’t one of them.`:`${san} is a ${loss<=2?'great':'good'} move and it works, but there’s a better one.`:`${san} gives up ${Math.round(loss)} points of winning chances. ${r?caption(n,r):''}`;T.ask={m,back,near:near&&!T.finding};draw()})}
+  T.msg=u===P.bad?`${P.own?`That’s the move you played in the game.`:`That’s the move that went wrong in the real game.`} ${P.hint||P.why||`It gives up ${Math.round(loss)} points of winning chances.`}`:near?T.finding?`${san} is a ${loss<=2?'great':'good'} move, but it isn’t one of them.`:`${san} is a ${loss<=2?'great':'good'} move and it works, but there’s a better one.`:`${san} gives up ${Math.round(loss)} points of winning chances. ${r?caption(n,r):''}`;T.ask={m,back,near:near&&!T.finding,l:l[0]};draw()})}
 // What happened in the real game, told once the position is solved.
 // The three questions of a solid player: attack something, defend something, or develop.
 function lookFor(s,l,sq){const m=C.from(s,l.pv[0]),x=because(s,m,l,sq);if(C.check(s))return'Your king is in check.';
