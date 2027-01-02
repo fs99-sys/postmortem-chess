@@ -403,7 +403,7 @@ const PLAYED={c:1491,loss:-486.2,best:522.7,min:12,a:.082},PLAYED17={...PLAYED,c
 // The same player on both sites, from ChessGoals' July 2026 survey (rapid): 800 is 1280 there, 1500 is 1795, 2000 is 2170.
 const toLichess=r=>1430+.742*(r-1000);
 const playedLike=t=>{const q=gameScore(t);return q===null?null:byRank(q)};
-function gameScore(t){const M=[];g.m.forEach((m,i)=>{if(g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book')M.push([m,mine(g.ev[i][0],t)])});
+function gameScore(t){const M=[],met=new Set;g.m.forEach((m,i)=>{const at=C.fen(g.s[i]).split(' ',4).join(' ');if(g.s[i].t===t&&m.k&&!m.forced&&m.k!=='book'&&!met.has(at))M.push([m,mine(g.ev[i][0],t)]);met.add(at)}); // a position that comes back, as in a perpetual check, is one decision
  const open=M.filter(([,w])=>w>=10&&w<=90);if(M.length<PLAYED.min||open.length<5)return null;
  const loss=open.reduce((a,[m])=>a+Math.min(30,m.loss),0)/open.length,best=M.filter(([m])=>m.best).length/M.length;
  return cal().c+PLAYED.loss*Math.log(loss+.7)+PLAYED.best*best}
@@ -428,19 +428,33 @@ function haul(s,pv,win,from=0){const{P,M}=follow(s,pv),I=s.b.map((p,q)=>p?{p,q}:
  M.forEach((m,j)=>{const a=P[j],w=a.b[m.f],k=w.toLowerCase(),ep=k==='p'&&(m.f&7)!==(m.t&7)&&!a.b[m.t],c=ep?(m.f&56)|(m.t&7):m.t;if(I[c])took.push({x:I[c],j,c});I[c]=null;I[m.t]=I[m.f];I[m.f]=null;
   if(k==='k'&&Math.abs(m.f-m.t)===2){const f=m.t>m.f?m.f+3:m.f-4;I[(m.f+m.t)/2]=I[f];I[f]=null}if(j+1===from)I.forEach((z,q)=>{if(z)z.q=q});snap.push(I.slice())});
  const z=last(P,M),D=lead(P,z,win);if(z<=from||D<1)return null;let e=z;for(let j=z;j>from;j--)if(settled(P,M,j)){if(lead(P,j,win)<D)break;if(lead(P,j,win)===D)e=j}
- if(e-from>6&&D<2)return null; // a pawn that goes four moves later isn't what was wrong with the move
  if(M.slice(0,e).some((m,j)=>m.p&&P[j].t!==win))return null;if(M.slice(0,e).some((m,j)=>m.p&&P[j].t===win))return{queen:true,D,e,P,M};
  const v=z=>VAL[z.p.toLowerCase()],mineIs=z=>C.white(z.p)===(win==='w'),W=[],L=[],T=took.filter(z=>z.j<e);for(let i=1;i<T.length;i++)if(T[i-1]&&T[i].c===T[i-1].c&&T[i].j===T[i-1].j+1&&v(T[i].x)===v(T[i-1].x))T[i]=T[i-1]=null; // an even trade on one square
  for(const z of T)if(z)(mineIs(z.x)?L:W).push(z.x);
  for(const same of[(a,b)=>a.p.toLowerCase()===b.p.toLowerCase(),(a,b)=>v(a)===v(b)])for(let i=L.length;i--;){const k=W.findIndex(w=>same(w,L[i]));if(k>=0){W.splice(k,1);L.splice(i,1)}}
- if(!W.length)return null;const o={W,L,D,e,P,M,many:W.length+L.length>4};if(!o.many)for(let j=from;j<e;j++)if(P[j].t===win){const x=trick(P[j],M[j],snap[j+1],W);if(x){o.tac={...x,j};break}}return o}
-// The fork, pin, skewer or uncovered attack a move makes, if it hits one of the pieces that is then won.
+ if(!W.length||e-from>6&&D<2&&!W.some(w=>v(w)>=3))return null; // a pawn that goes four moves later isn't what was wrong with the move
+ const o={W,L,D,e,P,M,many:W.length+L.length>4};const ours=[...Array(e).keys()].filter(j=>j>=from&&P[j].t===win),all=took.filter(z=>z.j<e&&!mineIs(z.x)).map(z=>z.x);if(!o.many)for(const j of ours){const x=trick(P,M,j,snap[j+1],W,took);if(x){o.tac={...x,j};break}}
+ if(!o.many&&!o.tac)for(const j of ours){const t=forked(P[j],M[j],q=>all.includes(snap[j+1][q]));if(t){o.tac={t,j};break}} // the forked piece may have been traded on the way
+ return o}
+// The idea of a move, if it is what then wins one of the pieces in W: a fork, pin, skewer or uncovered attack, a guard that is pinned, taken or pulled away, or a piece with nowhere to go.
+// It is phrased to follow the move's name: "Bxf3 takes the knight that protected the rook on e5".
+// Does y hold q, so that it could take back there? With pinned, a pin to the king doesn't count: everything but y only stands in the way, and a king on q would be in check from y.
+function holds(p,y,q,pinned){const w=C.white(p.b[y]),b=pinned?p.b.map((c,i)=>c&&i!==y?w?'p':'P':c):p.b.slice();b[q]=w?pinned?'k':'n':pinned?'K':'N';
+ return pinned?C.check({...p,b},w?'b':'w'):C.legal({...p,b,t:w?'w':'b',e:-1},true).some(x=>x.f===y&&x.t===q)}
 // q lies on the straight line between a and b.
 const between=(q,a,b)=>{const x=i=>i&7,y=i=>i>>3,dx=x(b)-x(a),dy=y(b)-y(a),n=Math.max(Math.abs(dx),Math.abs(dy));if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return false;for(let i=1;i<n;i++)if(q===a+dy/n*8*i+dx/n*i)return true;return false};
-function trick(s,m,at,W){const n=C.make(s,m),hit=q=>W.includes(at[q]),F=forkSq(s,m);if(F.length>1&&F.some(hit)){const fk=pair(forks(s,m));if(fk)return{t:`forks ${fk}`}}
+function forked(s,m,hit){const F=forkSq(s,m),k=F.length>1&&F.some(hit)&&pair(forks(s,m));return k?`forks ${k}`:''}
+function trick(P,M,j,at,W,took){const s=P[j],m=M[j],n=P[j+1],me=s.t,hit=q=>W.includes(at[q]),fk=forked(s,m,hit);if(fk)return{t:fk};
+ const gone=W.map(w=>({w,z:took.find(z=>z.x===w)})).filter(x=>x.z),now=gone.find(x=>x.z.j===j);
+ if(now){const y=[...s.b.keys()].find(y=>y!==m.t&&s.b[y]&&C.white(s.b[y])!==(me==='w')&&s.b[y].toLowerCase()!=='k'&&!holds(s,y,m.t)&&holds(s,y,m.t,true));if(y!==undefined&&see(n,m.t)<1)return{t:`uses the pin on ${the(s,y)}`}}
  const l=lined(n,m.t);if(l&&(hit(l.a)||hit(l.b))&&see(n,m.t)<1)return l.k==='pin'?{t:`pins ${the(n,l.a)} to the ${NAME[n.b[l.b].toLowerCase()]}`,on:hit(l.a)&&at[l.a]}:{t:`attacks ${n.b[l.a].toLowerCase()==='k'?'the king':the(n,l.a)} with ${the(n,l.b)} behind it`,on:hit(l.b)&&at[l.b]};
  const old=new Set(C.legal(flipTurn(flipTurn(s)),true).map(x=>x.f+','+x.t)),d=C.legal(flipTurn(n),true).find(x=>x.f!==m.t&&between(m.f,x.f,x.t)&&/[bqr]/i.test(n.b[x.f])&&!old.has(x.f+','+x.t)&&hit(x.t));
- return d?{t:`uncovers an attack from ${the(n,d.f)} on ${the(n,d.t)}`,on:at[d.t]}:null}
+ if(d)return{t:`uncovers an attack from ${the(n,d.f)} on ${the(n,d.t)}`,on:at[d.t]};
+ for(const{w,z}of gone){if(z.j<=j||at[z.c]!==w)continue;const q=z.c,y=M[j+1];if(see(s,q)>=1)continue; // it could already be taken before this move
+  if(z.j===j+2&&M[z.j].f!==m.t&&VAL[w.p.toLowerCase()]>=3&&s.b[m.t]&&holds(s,m.t,q))return{t:`takes the ${NAME[s.b[m.t].toLowerCase()]} that protected ${the(n,q)}`};
+  if(z.j===j+2&&VAL[w.p.toLowerCase()]>=3&&(y.t===m.t||C.check(n))&&y.f!==q&&y.t!==q&&holds(n,y.f,q)&&!holds(P[j+2],y.t,q))return{t:`pulls the ${NAME[n.b[y.f].toLowerCase()]} away from ${the(n,q)}`,on:w};
+  if(/[nbrq]/i.test(n.b[q])&&!C.check(s)&&!C.check(n)&&see(flipTurn(n),q)>=1&&C.legal(n).filter(x=>x.f===q).every(x=>(n.b[x.t]?VAL[n.b[x.t].toLowerCase()]:0)<VAL[n.b[q].toLowerCase()]&&see(C.make(n,x),x.t)-(n.b[x.t]?VAL[n.b[x.t].toLowerCase()]:0)>=1))return{t:`traps ${the(n,q)}`,on:w}}
+ return null}
 const some=L=>{const c={};for(const z of L)c[z.p.toLowerCase()]=(c[z.p.toLowerCase()]||0)+1;const o=Object.entries(c).sort((a,b)=>VAL[b[0]]-VAL[a[0]]).map(([p,n])=>n>1?`${['two','three','four'][n-2]} ${NAME[p]}s`:`a ${NAME[p]}`);return o.length>1?o.slice(0,-1).join(', ')+' and '+o[o.length-1]:o[0]};
 const those=L=>L.length===1?`the ${NAME[L[0].p.toLowerCase()]} on ${C.name(L[0].q)}`:L.length===2&&!L.every(z=>/p/i.test(z.p))?L.map(z=>`the ${NAME[z.p.toLowerCase()]} on ${C.name(z.q)}`).join(' and '):some(L);
 // How a move loses material, naming what goes and the tactic that takes it.
@@ -889,7 +903,7 @@ function challenge(s,m){const l=s.b[m.f]?.toLowerCase(),me=s.t;if(l!=='p'||s.b[m
 // While a line is played out: say when that pawn stops blocking the bishop.
 function noteOpen(fr,s){const m=fr[1]?.m,z=m&&challenge(s,m);if(z?.b===undefined||!/challenging/.test(fr[1].text))return;
  for(let i=2;i<fr.length;i++)if(!/p/i.test(fr[i].s.b[z.q]||'')){if(fr[i].s.b[z.b]===fr[1].s.b[z.b])fr[i].text+=` The ${C.name(z.q)} pawn no longer blocks the bishop on ${C.name(z.b)}.`;return}}
-function purpose(s,m,rest){shownAt=1;const n=C.make(s,m),l=s.b[m.f].toLowerCase(),me=s.t,home=me==='w'?7:0,san=C.san(s,m);
+function purpose(s,m,rest){shownAt=1;const n=C.make(s,m),l=s.b[m.f].toLowerCase(),me=s.t,home=me==='w'?7:0,san=C.san(s,m),went=q=>C.legal(s).some(x=>x.f===m.f&&x.t===q); // it could already go there
  if(C.check(s))return stopOf(s,m)?.kind==='mate'?stopOf(s,m).say:l==='k'?', stepping out of check':', blocking the check';
  if(stopOf(s,m)?.kind==='mate')return stopOf(s,m).say;
  if(/^O/.test(san))return', getting the king safe and bringing the rook into play';
@@ -900,7 +914,7 @@ function purpose(s,m,rest){shownAt=1;const n=C.make(s,m),l=s.b[m.f].toLowerCase(
  if(C.check(n)){const z=C.from(n,rest[0]||''),q=z&&!n.b[z.t]&&C.make(n,z),y=q&&C.from(q,rest[1]||'');return y&&n.b[y.t]&&freeWin(q,y)>=1?`, a check that picks up ${the(q,y.t)} next`:', giving check'}
  const ug=undermine(m,n)||fewerChecks(s,m,n);if(ug)return ug;
  let p=n,at=m.t;for(let i=0;i<Math.min(6,rest.length);i++){const z=C.from(p,rest[i]);if(!z)break;const mineNow=p.t===me,q=C.make(p,z);
-  if(mineNow&&z.f===at&&l!=='p'&&l!=='k'){if(p.b[z.t]){if(n.b[z.t]===p.b[z.t]&&strikes(n,m.t,z.t))return shownAt=i+2,`, aiming at ${the(n,z.t)}`;break}const h=z.t!==m.f&&hits(q,z.t);if(h)return shownAt=i+2,`, heading for ${C.name(z.t)}, where it attacks ${the(q,h.t)}`;break}
+  if(mineNow&&z.f===at&&l!=='p'&&l!=='k'){if(p.b[z.t]){if(n.b[z.t]===p.b[z.t]&&strikes(n,m.t,z.t))return shownAt=i+2,`, aiming at ${the(n,z.t)}`;break}const h=z.t!==m.f&&!went(z.t)&&hits(q,z.t);if(h)return shownAt=i+2,`, heading for ${C.name(z.t)}, where it attacks ${n.b[h.t]===q.b[h.t]?the(q,h.t):'the '+NAME[q.b[h.t].toLowerCase()]}`;break}
   if(mineNow&&l==='p'&&!/^[de][45]$/.test(C.name(m.t))&&p.b[z.f].toLowerCase()==='p'&&/^[cdef][45]$/.test(C.name(z.t))&&Math.abs((z.t&7)-(m.t&7))===1&&!p.b[z.t])return shownAt=i+2,`, preparing ${C.san(p,z)}`;
   if(!mineNow&&z.t===at)break;
   if(mineNow&&i<4&&z.f!==at){ // the next move is one this move makes possible: a pawn push it backs up, or a piece it lets out
@@ -909,7 +923,7 @@ function purpose(s,m,rest){shownAt=1;const n=C.make(s,m),l=s.b[m.f].toLowerCase(
    if(l==='p'&&/[bnrq]/.test(y)&&!C.legal(flipTurn(n),true).some(x=>x.f===m.t&&n.b[x.t]?.toLowerCase()==='p')&&n.b[z.f]===p.b[z.f]&&s.b[z.f]===p.b[z.f]&&!p.b[z.t]&&!C.legal(s).some(x=>x.f===z.f&&x.t===z.t)&&C.legal(flipTurn(n)).some(x=>x.f===z.f&&x.t===z.t))return shownAt=i+2,`, making room for ${C.san(p,z)}`}
   p=q}
  const ft=feature(s,m,n);if(ft)return ft;
- if(l==='n'||l==='b'){const f=flipTurn(n);for(const z of C.legal(f).filter(z=>z.f===m.t&&!n.b[z.t])){const q=C.make(f,z);if(see(q,z.t)>=1)continue;const h=hits(q,z.t);if(h&&VAL[q.b[h.t].toLowerCase()]>3)return`, eyeing ${C.name(z.t)}, where it would attack ${the(q,h.t)}`}
+ if(l==='n'||l==='b'){const f=flipTurn(n);for(const z of C.legal(f).filter(z=>z.f===m.t&&!n.b[z.t]&&!went(z.t))){const q=C.make(f,z);if(see(q,z.t)>=1)continue;const h=hits(q,z.t);if(h&&VAL[q.b[h.t].toLowerCase()]>3)return`, eyeing ${C.name(z.t)}, where it would attack ${the(q,h.t)}`}
   if(m.f>>3===home)return`, developing the ${NAME[l]}`}
  if(l==='p'){const ch=challenge(s,m);if(ch)return`, challenging ${the(n,ch.q)}${ch.b!==undefined?`, which blocks the bishop on ${C.name(ch.b)}`:''}`;if(/^[de][45]$/.test(C.name(m.t)))return', taking space in the center';
   const x=C.legal(flipTurn(n),true).find(x=>x.f===m.t&&n.b[x.t]?.toLowerCase()==='p');if(x)return`, challenging ${the(n,x.t)}`;
@@ -949,13 +963,22 @@ function proof(s,pv,bad){const me=s.t,v=[],P=[s],M=[];for(const u of pv.slice(0,
 // What the last capture settled, when it takes back on the same square: an even trade, or who came out ahead.
 function trade(p,q,prev,m){if(!prev?.took||prev.t!==m.t||see(q,m.t)>=1)return'';const a=NAME[prev.took],b=NAME[p.b[m.t].toLowerCase()],who=p.t==='w'?'White':'Black',ck=C.check(q)?' with check':'';
  return`${who} takes back on ${C.name(m.t)}${ck}${prev.n>1?'':VAL[prev.took]===VAL[p.b[m.t].toLowerCase()]?`, an even trade: ${a===b?`${a}s come off`:`a ${a} for a ${b}`}`:VAL[p.b[m.t].toLowerCase()]>VAL[prev.took]?`, winning a ${b} for a ${a}`:`, but only gets a ${b} for the ${a}`}.`}
+// The idea a move wins material with, once the line behind it is known. later: one it sets up, as long as the follow-up wasn't already there before the move. '' when there is none, or the sentence says it anyway.
+function wonBy(s,m,rest,later){const h=rest?.length&&haul(s,[C.uci(m),...rest],s.t),x=h&&!h.many&&h.tac;if(!x||!x.j===!!later)return'';
+ if(later){const p=h.P[x.j],z=h.M[x.j],y=C.from(s,C.uci(z));if(x.j>4||h.D<2||C.check(s)||y&&s.b[y.f]===p.b[z.f]&&(/^(traps|takes|pulls)/.test(x.t)||idea(s,y)===idea(p,z)))return'';return`, setting up ${C.san(p,z)}, which ${x.t}`}
+ const n=h.P[1],c=s.b[m.t],g=/^takes the \w+ that protected (.+)$/.exec(x.t),u=/^uses the pin on (.+)$/.exec(x.t);
+ return g?C.legal(flipTurn(n),true).some(z=>z.f===m.t&&g[1].endsWith(C.name(z.t)))?'':`, which takes away protection from ${g[1]}`:u?`, since ${u[1]} is pinned`:/^forks/.test(x.t)||c&&VAL[c.toLowerCase()]>=h.D?'':`, which ${x.t}`}
+// What a move does by itself, whatever is won by it.
+const idea=(s,m)=>{const n=C.make(s,m),at=n.b.map((p,q)=>p?{p,q}:null);return trick([s,n],[m],0,at,at.filter(Boolean),[])?.t||''};
+const MILD=/^, (giving check|heading for|aiming at|eyeing|preparing|making room|developing|challenging|putting|discouraging|keeping the|taking (space|the open)|opening a path|pushing|bringing)/;
 function caption(s,m,rest){const n=C.make(s,m),san=C.san(s,m),v=s.b[m.t],who=s.t==='w'?'White':'Black',o=[];
  if(/#/.test(san))return`${san} is checkmate.`;
  if(v)o.push(`${who} takes the ${NAME[v.toLowerCase()]} on ${C.name(m.t)}`);else if(/^O/.test(san))o.push(`${who} castles`);else if(m.p)o.push(`${who} promotes`);else o.push(`${who} plays ${san}`);
- const f=pair(forks(s,m));if(f)o.push(`and attacks ${f} at once`);else if(C.check(n)&&v){const k=n.b.indexOf(n.t==='w'?'K':'k'),by=C.legal(flipTurn(n),true).filter(x=>x.t===k).map(x=>x.f);o.push(by.length===1&&by[0]!==m.t?`with a discovered check from ${the(n,by[0])}`:'with check')}
+ const f=pair(forks(s,m)),by=f?'':wonBy(s,m,rest);if(f)o.push(`and attacks ${f} at once`);else if(by)o[0]+=(v&&C.check(n)?' with check':'')+by;else if(C.check(n)&&v){const k=n.b.indexOf(n.t==='w'?'K':'k'),by=C.legal(flipTurn(n),true).filter(x=>x.t===k).map(x=>x.f);o.push(by.length===1&&by[0]!==m.t?`with a discovered check from ${the(n,by[0])}`:'with check')}
  else{const h=C.legal(flipTurn(n),true).find(x=>x.f===m.t&&n.b[x.t]&&see(flipTurn(n),x.t)>=2);if(h){const g=pinnedAt(n,h.t)?undefined:guarding(n,h.t);o.push(`and threatens ${pinnedAt(n,h.t)?the(n,h.t).replace('the ','the pinned '):the(n,h.t)}${g===undefined?'':`, which protects ${the(n,g)}`}`)}}
- if(v&&rest?.[0]&&o.length===1){const z=C.from(n,rest[0]),f=z&&z.t===m.t&&n.b[z.f].toLowerCase()==='p'?m.t&7:-1,c=C.opp(s.t),has=[...Array(8).keys()].some(y=>pawnOn(n,f,y,c));if(f>=0&&has)o.push(`and if a pawn takes back, ${who==='White'?'Black':'White'} has doubled pawns on the ${'abcdefgh'[f]}-file`)}
- if(rest&&o.length===1&&!v&&!m.p){const y=purpose(s,m,rest);if(y)o[0]=`${who} plays ${san}${y}`}
+ const up=rest&&!by&&(v||m.p)&&(o.length===1||o[1]==='with check')?wonBy(s,m,rest,1):'';if(up)o[o.length-1]+=up;
+ if(v&&rest?.[0]&&o.length===1&&!by&&!up){const z=C.from(n,rest[0]),f=z&&z.t===m.t&&n.b[z.f].toLowerCase()==='p'?m.t&7:-1,c=C.opp(s.t),has=[...Array(8).keys()].some(y=>pawnOn(n,f,y,c));if(f>=0&&has)o.push(`and if a pawn takes back, ${who==='White'?'Black':'White'} has doubled pawns on the ${'abcdefgh'[f]}-file`)}
+ if(rest&&o.length===1&&!by&&!v&&!m.p){const y=purpose(s,m,rest),z=!y||MILD.test(y)?wonBy(s,m,rest,1)||y:y;if(z)o[0]=`${who} plays ${san}${z}`} // stopping a threat or saving a piece comes before what the move sets up
  return o.join(' ')+'.'}
 // A capture that can be answered on the same square is easier to follow as "if they take, you take back".
 function reply(p,q,m,next){const v=p.b[m.t],z=next&&C.from(q,next);if(!v||!z||z.t!==m.t)return'';const[w,o]=p.t==='w'?['White','Black']:['Black','White'];return`If ${w} takes the ${NAME[v.toLowerCase()]} on ${C.name(m.t)}${C.check(q)?' with check':''}, ${o} can take back.`}
