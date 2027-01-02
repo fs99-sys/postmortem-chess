@@ -1,0 +1,170 @@
+# Opposition|Kings and pawns|win|Face their king, so it has to step aside.|Stand face to face with their king, one square between you, when it’s their turn. Then their king has to step aside.
+=8/8/4k3/8/3K4/4P3/8/8 w
+Ke4|Face their king, with one square between you. That’s called the opposition. It’s Black’s turn now, so their king has to step aside.
+Kd6
+Kf5|Their king went to one side, so yours goes forward on the other.
+Ke7
+Ke5|Face to face again, and Black has to move again.
+Kd7
+Kf6|Forward on the open side once more.
+Ke8
+Ke6|One last time. Your king is now far ahead of the pawn.
+*With your king this far up in front of the pawn, the pawn gets through.
++K7/3k4/8/8/8/8/2P5/8 w
++8/8/4K3/2k5/8/8/3P4/8 w
++6k1/8/5K2/6P1/8/8/8/8 w
++8/8/5k2/8/6K1/8/5P2/8 w
++8/8/1k6/8/8/1K1P4/8/8 w
++8/4K3/1k6/8/8/2P5/8/8 w
++8/8/8/3k4/8/8/1P1K4/8 w
++8/8/k7/2K5/1P6/8/8/8 w
++4K3/7k/8/8/8/6P1/8/8 w
++3K4/5k2/8/8/4P3/8/8/8 w
+# King in front|Kings and pawns|win|Your king clears the way, then the pawn follows.|Lead with your king and keep the pawn behind it. Push the pawn only when your king already guards its next square.
+=4k3/8/4K3/4P3/8/8/8/8 w
+Kd6|Step off the pawn’s path. From here your king still guards the next two squares, e6 and e7.
+Kd8
+e6|Now the pawn can follow.
+Ke8
+e7|Black has only one move left, and it gives up e8.
+Kf7
+Kd7|Your king guards e8, so nothing can stop the pawn.
+Kf6
+e8=Q|A new queen. From here it’s a basic checkmate.
+*Your king led, and the pawn followed.
++2k5/8/2K5/3P4/8/8/8/8 w
++8/4k3/8/8/8/6PK/8/8 w
++6K1/8/4k3/8/6P1/8/8/8 w
++6k1/8/6K1/5P2/8/8/8/8 w
++8/2k5/8/3KP3/8/8/8/8 w
++8/5k2/8/8/7K/6P1/8/8 w
++8/1k6/8/2PK4/8/8/8/8 w
++8/1k6/8/3K4/2P5/8/8/8 w
++8/8/2k5/8/4K3/3P4/8/8 w
+# Stop the pawn|Kings and pawns|draw|One pawn down, and still a draw.|Stay in front of the pawn. When you have to step back, pick the square that lets you face their king when it comes forward.
+=8/4k3/4P3/4K3/8/8/8/8 b
+Ke8|Straight back. Now you can face their king on either side.
+Kd6
+Kd8|Face to face, so their king can’t come any closer.
+e7+
+Ke8|Right in front of the pawn.
+Ke6
+*You have no legal move and you’re not in check. That’s stalemate, a draw.
++8/4k3/8/5PK1/8/8/8/8 b
++4k3/8/4P3/5K2/8/8/8/8 b
++8/8/1k6/8/1PK5/8/8/8 b
++8/6k1/8/6PK/8/8/8/8 b
++8/7k/8/6PK/8/8/8/8 b
++8/3k4/8/2K5/3P4/8/8/8 b
++3k4/8/8/4K3/3P4/8/8/8 b
++8/8/2k5/8/1PK5/8/8/8 b
++8/4k3/8/4KP2/8/8/8/8 b
++8/5k2/8/4PK2/8/8/8/8 b
+# Catch the pawn|Kings and pawns|draw|Is your king close enough to catch it?|Picture a square that runs from the pawn to its last row, and just as far to the side. If your king can step into that square, it catches the pawn.
+=8/8/8/8/1P4k1/8/8/7K b
+Kf5|Picture a square from b4 up to b8, and just as far across to the f-file. Your king can step into it, so it gets there in time.
+b5
+Ke6|The pawn moved, so the square got smaller. Stay inside it.
+b6
+Kd7|Still inside.
+b7
+Kc7|Next to the pawn and its last square.
+b8=Q+
+Kxb8|Caught, and the game is a draw.
+*If your king can’t step into the square, the pawn wins the race.
++8/7k/8/8/8/8/1P4K1/8 b
++8/1k6/8/8/8/8/2K3P1/8 b
++8/8/8/8/8/7K/k2P4/8 b
++8/8/8/1P6/5k2/8/7K/8 b
++8/8/8/8/8/8/k2P4/7K b
++8/8/8/8/K7/5P2/1k6/8 b
++8/8/8/8/6k1/8/2P3K1/8 b
++8/8/8/1k6/8/2K3P1/8/8 b
++8/1K6/5P2/2k5/8/8/8/8 b
++8/8/8/8/8/3P3K/k7/8 b
+# Outside pawn|Kings and pawns|win|A far pawn pulls their king away.|Push the pawn that’s far from the others. While their king chases it, your king takes the pawns they left behind.
+=8/8/4k1p1/7p/P3K2P/6P1/8/8 w
+a5|Run with the pawn that’s far from the others. Their king has to chase it.
+Kd6
+a6|Pull their king even further away.
+Kc6
+Ke5|Now your king heads the other way, to the pawns they left behind.
+Kb6
+Kf6|The pawn on g6 has nobody left to guard it.
+Kxa6
+Kxg6|The first one falls.
+Kb6
+Kxh5|And the second. Their king is too far away to come back in time.
+*You gave up one pawn and won two. One of yours becomes a queen.
++8/5p2/7p/5k1P/2P2P2/5K2/8/8 w
++8/8/7p/4k2P/2P5/4K3/8/8 w
++8/8/8/2Pk1p2/8/4KP2/8/8 w
++8/8/6p1/2P1k1P1/8/4K3/8/8 w
++8/8/5p2/2Pk1P1p/8/5K1P/8/8 w
++8/8/8/2Pk3p/6pP/5KP1/8/8 w
++8/8/8/2k4p/2P3pP/4K1P1/8/8 w
++8/8/6p1/6P1/2Pk3p/5K1P/8/8 w
++8/8/7p/3k3P/1P6/3K4/8/8 w
++8/8/8/2P2k2/8/5K1p/7P/8 w
++8/7p/8/2Pk4/5K1P/8/8/8 w
++8/8/6p1/1Pk2p2/5P2/2K5/6P1/8 w
+# Build a bridge|Rooks and queens|win|Your rook shields your king from the checks.|Put your rook on the fourth row from your side. When the checks come, walk your king toward it, then block the check with the rook.
+=3K4/3P2k1/8/8/8/8/2r5/5R2 w
+Rf4|First the rook goes to the fourth row. That’s your bridge for later.
+Rc1
+Ke7|Step out, so the pawn can become a queen next.
+Re1+
+Kd6|Walk away from the checks, and keep guarding the pawn.
+Rd1+
+Ke6|Still next to the pawn.
+Re1+
+Kd5|Now your king is close to your rook.
+Rd1+
+Rd4|The bridge. Your rook blocks the check, and the pawn becomes a queen next.
+*This is called the Lucena position. With a rook and a pawn this far up, you win.
++3K4/3P2k1/8/8/8/8/2r5/5R2 w
++2K5/2P2k2/8/8/8/8/1r6/4R3 w
++4K3/4P1k1/8/8/8/8/3r4/5R2 w
++1K6/1P2k3/8/8/8/8/2r5/3R4 w
++2K5/2P1k3/8/8/8/8/1r6/3R4 w
++3K4/3P1k2/8/8/8/8/2r5/4R3 w
+# Hold the draw|Rooks and queens|draw|Keep their king out with your rook.|Keep your rook on the row just in front of their pawn, so their king can’t come forward. When the pawn steps onto that row, go all the way back and check from behind.
+=4k3/7R/8/3KP3/8/r7/8/8 b
+Ra6|Your rook guards this whole row, so their king can’t step onto it.
+Rb7
+Rg6|There’s nothing to fix, so stay on the row and wait.
+e6
+Rg1|The pawn took the square their king could hide on. Now go all the way back.
+Kd6
+Rd1+|Check from behind. Their king has nowhere to hide.
+Ke5
+Re1+|Keep checking, and they can’t make progress.
+*This is called the Philidor position. Done right, it’s always a draw.
++4k3/7R/8/3KP3/8/r7/8/8 b
++3k4/7R/8/2KP4/8/1r6/8/8 b
++2k5/7R/8/2PK4/8/6r1/8/8 b
++4k3/R7/8/4PK2/8/7r/8/8 b
++3k4/R7/8/3PK3/8/7r/8/8 b
++5k2/7R/8/4KP2/8/1r6/8/8 b
+# Queen against a pawn|Rooks and queens|win|Stop it one step before it becomes a queen.|Check until their king has to stand in front of its own pawn. That gives you a free move to bring your king closer. Then do it again.
+=8/6K1/8/4Q3/8/3k4/3p4/8 w
+Qb5+|Start with a check, and come closer with each one.
+Kc2
+Qc4+|Another check, one step closer.
+Kb2
+Qd3|Now your queen attacks the pawn, so their king has to come back and guard it.
+Kc1
+Qc3+|The only way to keep the pawn is to step in front of it.
+Kd1
+Kf6|Their king blocks its own pawn. That’s your free move, so bring your king closer.
+Ke2
+*Now do it all again. Each round brings your king one step closer, until your king and queen win the pawn together.
++8/6K1/8/4Q3/8/3k4/3p4/8 w
++8/8/8/5K2/8/1k6/1p6/7Q w
++8/8/7K/8/8/8/3Qpk2/8 w
++8/7K/1Q6/8/8/2k5/3p4/8 w
++6Q1/4K3/8/8/8/4k3/3p4/8 w
++1K6/3Q4/8/8/8/2k5/3p4/8 w
++6K1/8/8/Q7/8/8/1p6/1k6 w
++8/8/8/K7/8/7Q/6p1/5k2 w
++8/K7/3Q4/8/8/4k3/3p4/8 w

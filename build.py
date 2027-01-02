@@ -19,7 +19,7 @@ assert page.count('<!--PUZZLES-->') == 1
 page = page.replace('<!--PUZZLES-->', f'<script type="text/plain" id="puz">{puz.read_text() if puz.exists() else ""}</script>')
 ppl = (d/'engine/players.txt')  # what players do, from database.lichess.org games, CC0
 assert page.count('<!--IDEAS-->') == 1
-page = page.replace('<!--IDEAS-->', f'<script type="text/plain" id="ideas">{(d/"engine/ideas.txt").read_text().strip()}</script>')
+page = page.replace('<!--IDEAS-->', f'<script type="text/plain" id="ideas">{(d/"engine/ideas.txt").read_text().strip()}</script><script type="text/plain" id="ends">{(d/"engine/endgames.txt").read_text().strip()}</script>')
 assert page.count('<!--PLAYERS-->') == 1
 page = page.replace('<!--PLAYERS-->', f'<script type="text/plain" id="ply">{ppl.read_text() if ppl.exists() else ""}</script>')
 pos = (d/'engine/bookpos.txt').read_text()  # hashes of every position in openings.txt
