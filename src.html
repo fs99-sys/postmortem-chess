@@ -38,7 +38,7 @@ main{max-width:1400px;margin:auto;padding:18px max(16px,3vw) 40px;display:grid;g
 #bar.flip i{bottom:auto;top:0}
 #wrap{position:relative;aspect-ratio:1}
 #board{overflow:hidden;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);height:100%;border-radius:6px;overflow:hidden}
-#play,#play *,.name,#nav,#nav *,header,header *,#ppv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#board img,#board svg{-webkit-user-drag:none}
+#play,#play *,.name,#nav,#nav *,header,header *,#ppv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#board img,#board svg{-webkit-user-drag:none}#board .up{transition:transform .07s ease-out;filter:drop-shadow(0 7px 5px #0009)}
 #board button{all:unset;position:relative;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
 #board .l{background:var(--sql);color:var(--sqd)}#board .d{background:var(--sqd);color:var(--sql)}
 #board img{position:absolute;inset:3%;width:94%;height:94%;object-fit:contain;pointer-events:none}
@@ -1129,12 +1129,17 @@ let inked=false;
 $('board').addEventListener('mousedown',e=>{inked=false;if(e.button===2||e.button===0&&e.ctrlKey){const q=sqAt(e);if(q>=0)pen={from:q,to:q}}else if(!e.button&&(ink.sq.size||ink.ar.size)){ink.sq.clear();ink.ar.clear();drawInk()}});
 addEventListener('mousemove',e=>{if(!pen)return;if(!e.buttons){pen=null;drawInk();return}const q=sqAt(e);if(q!==pen.to){pen.to=q;drawInk()}});
 addEventListener('mouseup',e=>{if(!pen)return;const{from}=pen,q=sqAt(e);pen=null;inked=true;setTimeout(()=>inked=false);if(q===from)flipIn(ink.sq,q);else if(q>=0)flipIn(ink.ar,C.name(from)+C.name(q));drawInk()});
-$('board').addEventListener('click',e=>{if(e.ctrlKey||inked)return;const b=e.target.closest('[data-q]');if(b&&!drag?.moved)tap(+b.dataset.q)});
+// A piece lifts off the board while it is pressed and drops back when let go, so clicking one fast makes it hop.
+let lifted=null,rise='';const layDown=()=>{const v=lifted;lifted=null;if(v){v.classList.remove('up');v.style.transform=v.style.transition=v.parentNode.style.zIndex=''}};
+$('board').addEventListener('pointerdown',e=>{const v=e.target.closest('[data-q]')?.querySelector('svg,img');if(!v||!e.isPrimary||e.button||e.ctrlKey)return;layDown();lifted=v;rise=e.pointerType==='mouse'?'translateY(-9%) scale(1.2)':'translateY(-20%) scale(1.35)';v.classList.add('up');v.style.transform=rise;v.parentNode.style.zIndex=4});
+addEventListener('pointerup',()=>drag?.moved?lifted=null:layDown());addEventListener('pointercancel',layDown);
+$('board').addEventListener('click',e=>{if(e.ctrlKey||inked)return;const b=e.target.closest('[data-q]');if(!b||drag?.moved)return;const q=+b.dataset.q,s=cur();tap(q);
+ if(s!==cur()||!s.b[q]||!rise||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('board').querySelector(`[data-q="${q}"]`);c.style.zIndex=4;c.querySelector('svg,img')?.animate([{transform:rise},{transform:'none'}],{duration:130,easing:'ease-in'}).finished.then(()=>{if(lifted?.parentNode!==c)c.style.zIndex=''},()=>{})});
 $('board').addEventListener('pointerdown',e=>{drag=null;const mouse=e.pointerType==='mouse';if(mouse&&(e.button||e.ctrlKey)||!e.isPrimary)return;const b=e.target.closest('[data-q]'),s=cur(),q=+b?.dataset.q;if(walk||!b?.querySelector('svg,img')||!mouse&&(!s.b[q]||C.white(s.b[q])!==(s.t==='w')||trn&&!trn.open))return;drag={q,x:e.clientX,y:e.clientY,el:b.querySelector('svg,img'),finger:!mouse}});
 const unover=()=>document.querySelector('#board .over')?.classList.remove('over');
 $('board').addEventListener('touchmove',e=>{if(drag?.finger&&e.cancelable)e.preventDefault()},{passive:false}); // a finger on one of your pieces moves it instead of scrolling
 addEventListener('pointercancel',()=>{if(drag?.moved)draw();unover();drag=null});
-addEventListener('pointermove',e=>{if(!drag||!e.buttons)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>6)drag.moved=true;if(drag.moved){drag.el.style.transform=drag.finger?`translate(${x}px,${y-34}px) scale(1.5)`:`translate(${x}px,${y}px)`;drag.el.parentNode.style.zIndex=5;if(drag.finger){unover();document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#board [data-q]')?.classList.add('over')}}});
+addEventListener('pointermove',e=>{if(!drag||!e.buttons)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>6)drag.moved=true;if(drag.moved){drag.el.style.transition='none';drag.el.style.transform=drag.finger?`translate(${x}px,${y-34}px) scale(1.5)`:`translate(${x}px,${y}px) scale(1.2)`;drag.el.parentNode.style.zIndex=5;if(drag.finger){unover();document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#board [data-q]')?.classList.add('over')}}});
 addEventListener('pointerup',e=>{const d=drag;if(!d?.moved)return;unover();const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-q]');sel=-1;if(!b||!tryMove(d.q,+b.dataset.q))draw();setTimeout(()=>drag=null)});
 const undo=()=>{slide={m:side.pop().m,back:true};sel=-1;draw()};
 const doneWalk=()=>{endWalk();draw()},byHand=d=>{walk.play=false;clearTimeout(timer);step(d)},playWalk=()=>{if(walk.at===walk.fr.length-1)walk.at=0,walk.play=true;else walk.play=!walk.play;draw();tick()};
