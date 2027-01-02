@@ -39,7 +39,13 @@ def go(p,fen,k,only=''):
 def one(r):
     path,mask,n,M=r;b=chess.Board()
     for x in path.split():b.push_san(x)
-    p=eng();p.stdin.write('ucinewgame\n');fen=b.fen();u=[m if b.piece_at(chess.parse_square(m[:2])) else m for m,_ in M]
+    u=[m for m,_ in M]
+    # Taking en passant is legal by one order of moves and not by another; the same position then stands for both.
+    for m in u:
+        if not b.is_legal(chess.Move.from_uci(m)):b.ep_square=chess.parse_square(m[2:4])
+    u=[m for m in u if b.is_legal(chess.Move.from_uci(m))]
+    if not u:return
+    p=eng();p.stdin.write('ucinewgame\n');fen=b.fen()
     a=go(p,fen,len(u),' searchmoves '+' '.join(u));S={m:c for m,c in a.values()};top=go(p,fen,1)[1];best=max(top[1],max(S.values()))
     s='|'.join([path,mask,str(n),top[0],str(best),' '.join(f'{m}:{q:.4f}:{given(best,S[m]):.1f}' for m,q in M if m in S)])
     with lock:out.write(s+'\n');out.flush()
